@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take My Car Apart</title>
+<meta name="claude:search" content="Interactive 3D website that teaches automotive chassis and trim engineering by taking an original hybrid sports coupe apart. Scroll to remove one system at a time, or point at the car to burst it open, with ghost outlines showing where every part was fitted. Includes an engine and motor power-flow demo, suspension and braking experiments and a quality data example. Deep burgundy and ivory design with a pearl white car, in English and Korean. Also: exploded view, car anatomy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Krona+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--wine:#2a0913;--wine2:#4a1224;--blush:#f4eeea;--pale:#fff3ef;--mint:#7ff2d6;--ink:#2a0913}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:var(--wine)}
+body{margin:0;background:var(--wine);color:var(--pale);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+[data-l=en] [lang=ko],[data-l=ko] [lang=en]{display:none!important}
+h1,h2{font-family:"Krona One","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+[data-l=ko] h1,[data-l=ko] h2{font-family:"IBM Plex Sans KR",sans-serif;font-weight:700;line-height:1.2}
+h2{font-size:clamp(26px,3.4vw,42px)}h3{margin:0;font-size:19px;line-height:1.35}p{margin:0;max-width:66ch}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.light{background:var(--blush);color:var(--ink);color-scheme:light}.light :focus-visible{outline-color:#8c1238}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:fixed;z-index:20;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:8px max(3vw,16px);background:rgba(42,9,19,.82);backdrop-filter:blur(10px)}
+header b{font:400 15px "Krona One",sans-serif;margin-right:auto;white-space:nowrap}
+header a{color:inherit;text-decoration:none;padding:10px 0;font-weight:500;white-space:nowrap}header a:hover{color:var(--mint)}
+#lang{background:var(--pale);color:var(--ink);border:0;border-radius:99px;padding:0 18px;font-weight:600;white-space:nowrap}
+header nav{display:flex;gap:22px}@media(max-width:760px){header nav{display:none}}
+#wrap{position:relative;background:radial-gradient(90% 70% at 60% 46%,#671a24 0,#451220 42%,#2a0913 82%) fixed}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#over{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+#labels span.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:600;color:var(--pale);background:rgba(42,9,19,.78);padding:3px 10px;border-radius:99px;pointer-events:none;will-change:transform}
+#labels span.lb::before{content:"";display:inline-block;width:7px;height:7px;border-radius:9px;background:var(--mint);margin-right:7px;vertical-align:1px}
+#tip{position:absolute;left:0;top:0;background:var(--mint);color:#062a22;font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px;white-space:nowrap;pointer-events:none;opacity:0}
+#load{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);background:var(--wine);padding:10px 18px;border-radius:12px;text-align:center;width:max-content;max-width:86vw}
+.hero{height:100vh;height:100svh;padding:88px max(5vw,16px) 30px;display:flex;flex-direction:column}
+.hero h1{font-size:clamp(32px,4.6vw,52px);max-width:15ch}.hero p{margin-top:16px;max-width:44ch;font-size:17px}
+.hero .hint{margin-top:auto;display:flex;gap:10px 28px;flex-wrap:wrap;font-weight:500;max-width:none}
+.hero .hint a{pointer-events:auto;color:#062a22;background:var(--mint);border-radius:99px;padding:10px 22px;text-decoration:none;font-weight:600}.hint span{align-self:center}
+</style>
+<header><b>Take My Car Apart</b>
+<nav><a href="#teardown"><span lang="en">Teardown</span><span lang="ko">분해 순서</span></a><a href="#explore"><span lang="en">Explore</span><span lang="ko">직접 보기</span></a><a href="#hybrid"><span lang="en">Hybrid</span><span lang="ko">하이브리드</span></a><a href="#physics"><span lang="en">Physics</span><span lang="ko">물리 실험</span></a><a href="#quality"><span lang="en">Quality</span><span lang="ko">품질·데이터</span></a></nav>
+<button id="lang" type="button"><span lang="en">한국어</span><span lang="ko">English</span></button></header>
+<main>
+<div id="wrap">
+<div id="stage"><canvas id="cv" role="img" aria-label="3D sports coupe that comes apart into its chassis and trim systems"></canvas><div id="labels" aria-hidden="true"></div><div id="tip" aria-hidden="true"></div><div id="load"><span lang="en">Building the car…</span><span lang="ko">차를 조립하는 중…</span></div></div>
+<div id="over">
+<section class="hero">
+<h1><span lang="en">See how a car fits together</span><span lang="ko">자동차는 어떻게 맞물려 있을까</span></h1>
+<p><span lang="en">Chassis and trim engineering, taught by taking apart a hybrid coupe: a low, two-door car with a petrol engine in front and an electric motor behind. Every part leaves a glowing outline where it was fitted.</span><span lang="ko">쿠페는 낮고 문이 두 개인 차입니다. 앞에는 가솔린 엔진, 뒤에는 전기 모터를 단 하이브리드 쿠페를 분해하며 섀시·의장 공학을 배웁니다. 떼어낸 부품마다 원래 자리에 빛나는 윤곽이 남습니다.</span></p>
+<p class="hint"><a href="#teardown"><span lang="en">Start the teardown</span><span lang="ko">분해 시작하기</span></a><span><span lang="en">Hold your pointer or finger on the car to peel it open. Drag to turn it.</span><span lang="ko">차 위에 포인터나 손가락을 올리면 겉에서 안으로 열립니다. 드래그하면 회전합니다.</span></span></p>
+</section>
+<style>
+.step{min-height:135vh;padding:0 max(5vw,16px);display:flex;align-items:center}
+.card{pointer-events:auto;width:min(410px,100%);background:rgba(42,9,19,.86);border-radius:22px;padding:26px 26px 22px}
+.card h2{font-size:clamp(23px,2.3vw,30px);margin:4px 0 10px}.card .g{color:var(--mint);font-weight:600;font-size:14px}
+.card .n{display:flex;align-items:baseline;gap:12px;margin:16px 0;color:var(--blush)}.card .n>b{flex:none;font:400 25px "Krona One",sans-serif;color:var(--pale);white-space:nowrap}.card .n>span{font-size:14px;line-height:1.4}
+.card dl{margin:0;display:grid;gap:8px;font-size:15px;line-height:1.5}.card dt{font-weight:700;color:var(--blush)}.card dd{margin:0}
+.card p{font-size:15.5px}
+@media(max-width:760px){.step{align-items:flex-end;padding-bottom:16px;min-height:150vh}.card{padding:18px;border-radius:18px;width:100%}.card p,.card dl{font-size:15px}.card .n{margin:10px 0}.card h2{font-size:22px;margin:2px 0 6px}}
+#explore{height:100vh;height:100svh;padding:72px max(3vw,16px) 18px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px}
+#explore .top{max-width:330px}#explore .top h2{font-size:clamp(22px,2.4vw,32px)}#explore .top p{margin-top:8px;font-size:15px}
+#ctl{pointer-events:auto;width:100%;background:rgba(42,9,19,.86);border-radius:22px;padding:12px 18px;display:grid;gap:8px}
+#ctl .r{display:flex;gap:14px;align-items:center}#seq{flex:1;accent-color:var(--mint);height:44px}
+#play{background:var(--mint);color:#062a22;border:0;border-radius:99px;padding:0 20px;font-weight:600;white-space:nowrap}
+#now{font-size:14px;font-weight:600;color:var(--blush);padding-left:4px}#chips{display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:thin}#chips button{flex:none;border:1px solid rgba(255,243,239,.35);background:none;border-radius:99px;padding:0 15px;font-size:14px;font-weight:500}
+#chips button[aria-pressed=true]{background:var(--pale);color:var(--ink);border-color:var(--pale)}
+#paint{display:flex;gap:2px;margin:0;padding:0;border:0}#paint button{width:44px;min-height:44px;border:0;background:none;padding:8px}#paint i{display:block;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}#paint button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--wine),0 0 0 5px var(--mint)}
+@media(max-width:760px){#ctl .r{flex-wrap:wrap}#seq{flex:1 1 150px}#explore .top p{max-width:none}}
+</style>
+<div id="teardown"></div>
+<section id="explore">
+<div class="top" id="info" aria-live="polite"></div>
+<div id="ctl"><div class="r"><button id="play" type="button"></button><input id="seq" type="range" min="0" max="14" step="0.01" value="14" aria-label="Teardown sequence / 분해 순서"><div id="paint" role="group" aria-label="Paint colour / 차체 색상"></div></div><div id="now"></div><div id="chips" role="group" aria-label="Systems / 시스템"></div></div>
+</section>
+</div></div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px);margin-top:44px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.lead{margin-top:16px;font-size:17px}.two h3{font-size:22px}.two p{margin-top:8px}
+label{display:flex;justify-content:space-between;font-weight:600;margin-top:18px}input[type=range]{width:100%;height:44px;margin:0}.light input[type=range]{accent-color:#8c1238}
+svg{display:block;width:100%;overflow:visible;margin-top:12px}svg text{font:13px "IBM Plex Sans KR",sans-serif}
+.out{display:flex;gap:30px;flex-wrap:wrap;margin-top:14px}.out b{display:block;font:400 clamp(22px,2.4vw,30px) "Krona One",sans-serif;white-space:nowrap}.out span{font-size:14px}
+.seg{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.seg button{border:1.5px solid currentColor;border-radius:99px;background:none;padding:0 18px;font-weight:600}.light .seg button[aria-pressed=true]{background:var(--ink);color:var(--pale);border-color:var(--ink)}.seg button[aria-pressed=true]{background:var(--mint);color:#062a22;border-color:var(--mint)}
+.road{height:58px;border-radius:12px;background:#ddd2cc;display:flex;overflow:hidden;margin-top:14px}.road i{background:#b56a5c;height:100%}.road i+i{background:#8c1238}
+.key{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:14px;margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+</style>
+<style>
+#hybrid{background:#1d0a10}#flow text{fill:var(--pale);font-size:14px;font-weight:600}#flow .w{fill:none;stroke:#6d4b53;stroke-width:5;stroke-linecap:round}#flow .f{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 15;animation:fl .7s linear infinite}#flow .rev{animation-direction:reverse}@keyframes fl{to{stroke-dashoffset:-18}}
+.hy{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:20px}@media(max-width:820px){.hy{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#flow text{font-size:22px!important}}#hy-t h3{font-size:24px}#hy-t p{margin-top:10px}#hy-t .key{margin-top:18px}
+</style>
+<section class="band" id="hybrid"><div class="in">
+<h2><span lang="en">Two power sources, one road</span><span lang="ko">두 개의 동력, 하나의 도로</span></h2>
+<p class="lead"><span lang="en">The engine drives the front wheels and the motor drives the rear. Nothing connects them but the road, so this layout is called a through-the-road hybrid.</span><span lang="ko">엔진은 앞바퀴를, 모터는 뒷바퀴를 굴립니다. 둘을 잇는 것은 도로뿐이어서 스루더로드(through-the-road) 하이브리드라고 부릅니다.</span></p>
+<div class="seg" id="hm" style="margin-top:28px"></div>
+<div class="hy"><svg id="flow" viewBox="0 0 640 330" role="img" aria-label="Power flow between engine, battery, motor and wheels"></svg><div id="hy-t" aria-live="polite"></div></div>
+</div></section>
+<section class="band light" id="physics"><div class="in">
+<h2><span lang="en">Two trade-offs you can feel</span><span lang="ko">몸으로 느끼는 두 가지 트레이드오프</span></h2>
+<div class="two">
+<div><h3><span lang="en">Damping: comfort or control</span><span lang="ko">감쇠: 승차감이냐 조종성이냐</span></h3>
+<p><span lang="en">The car drives up a 50 mm step. Too little damping and the body keeps bouncing. Too much and the jolt goes straight to the cabin.</span><span lang="ko">차가 50 mm 단차를 올라갑니다. 감쇠가 부족하면 차체가 계속 출렁이고, 과하면 충격이 실내로 그대로 전달됩니다.</span></p>
+<label for="zeta"><span><span lang="en">Damping ratio</span><span lang="ko">감쇠비</span></span><span id="zv"></span></label><input id="zeta" type="range" min="0.05" max="1" step="0.01" value="0.3">
+<svg id="sus" height="230" role="img" aria-label="Body height over three seconds after a 50 mm step"></svg><div class="out" id="so"></div></div>
+<div><h3><span lang="en">Braking: speed counts twice</span><span lang="ko">제동: 속도는 제곱으로 돌아온다</span></h3>
+<p><span lang="en">Brakes turn motion into heat, and energy grows with the square of speed. The tyre and road, not the caliper, set the final limit.</span><span lang="ko">브레이크는 운동에너지를 열로 바꾸며, 에너지는 속도의 제곱에 비례합니다. 최종 한계는 캘리퍼가 아니라 타이어와 노면이 정합니다.</span></p>
+<label for="spd"><span><span lang="en">Speed</span><span lang="ko">속도</span></span><span id="sv"></span></label><input id="spd" type="range" min="30" max="200" step="5" value="100">
+<div class="seg" id="mu"></div><div class="road"><i id="r1"></i><i id="r2"></i></div>
+<div class="key"><span><i style="background:#b56a5c"></i><span lang="en">Reaction, 1 s</span><span lang="ko">반응 거리 1초</span></span><span><i style="background:#8c1238"></i><span lang="en">Braking</span><span lang="ko">제동 거리</span></span></div>
+<div class="out" id="bo"></div></div>
+</div>
+<p style="margin-top:34px;font-size:14px"><span lang="en">Simplified models. Suspension: quarter car, 350 kg body corner, 40 kg wheel, 22 N/mm spring, 200 N/mm tyre. Braking: 1,500 kg car, constant grip, no aerodynamic drag.</span><span lang="ko">단순화한 모델입니다. 서스펜션: 1/4 차량 모델, 차체 350 kg, 휠 40 kg, 스프링 22 N/mm, 타이어 200 N/mm. 제동: 1,500 kg 차량, 일정한 마찰계수, 공기저항 제외.</span></p>
+</div></section>
+
+<style>
+#quality{background:#5a152c}#pareto{margin-top:20px;display:grid;gap:10px}
+.pr{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 2.2em;gap:12px;align-items:center;font-size:15px}.pr i{display:block;height:24px;border-radius:0 6px 6px 0;background:#a98f94}.pr.k i{background:var(--mint)}.pr b{text-align:right}
+@media(max-width:480px){.pr{grid-template-columns:minmax(0,8em) minmax(0,1fr) 1.8em;font-size:14px}}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px;padding:0;list-style:none}.loop h3{color:var(--mint)}.loop p{margin-top:6px;font-size:15.5px}
+@media(max-width:900px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.loop{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--wine);padding:44px max(5vw,16px)}footer .in{display:flex;gap:16px 40px;flex-wrap:wrap;justify-content:space-between;align-items:center}footer a{color:var(--mint)}
+</style>
+<section class="band" id="quality"><div class="in">
+<h2><span lang="en">Then the data tells you what to fix</span><span lang="ko">무엇을 고칠지는 데이터가 말해준다</span></h2>
+<p class="lead"><span lang="en">Quality engineers start with field complaints, narrow them to a few causes, and prove the fix with process data. The numbers here are simulated for teaching.</span><span lang="ko">품질 엔지니어는 필드 불만에서 출발해 소수의 원인으로 좁히고, 공정 데이터로 개선을 입증합니다. 아래 수치는 학습용 가상 데이터입니다.</span></p>
+<div class="two">
+<div><h3 id="ph"></h3><p><span lang="en">Claims per 1,000 cars. Fixing the longest bars first is the Pareto principle.</span><span lang="ko">1,000대당 클레임 건수. 가장 긴 막대부터 고치는 것이 파레토 원칙입니다.</span></p><div id="pareto"></div></div>
+<div><h3><span lang="en">Window closing time drifts after batch 20</span><span lang="ko">20번 배치 이후 창문 닫힘 시간이 늘어난다</span></h3><p id="spct"></p>
+<div class="seg" id="fix"></div><svg id="spc" height="240" role="img" aria-label="Control chart of window closing time for 30 batches"></svg></div>
+</div>
+<ol class="loop" id="loop"></ol>
+</div></section>
+</main>
+<footer><div class="in"><p><span lang="en">The car is an original design modelled in code. Proportions are realistic, but parts are simplified for teaching and are not manufacturing data.</span><span lang="ko">이 차는 코드로 모델링한 오리지널 디자인입니다. 비율은 실제에 가깝지만 부품은 학습용으로 단순화했으며 제조 데이터가 아닙니다.</span></p><a href="#wrap"><span lang="en">Back to the car</span><span lang="ko">차로 돌아가기</span></a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+/* ───────── content ───────── */
+const $=i=>document.getElementById(i),T=(e,k)=>`<span lang="en">${e}</span><span lang="ko">${k}</span>`,root=document.documentElement;
+const CH=['Chassis','섀시'],TR=['Trim','의장'];
+// g group, t title, d how it works, n key number, f fault, c check, cam [yaw,pitch,dist,targetX,targetY]
+const S=[
+{g:TR,t:['Exterior panels','외장 패널'],d:['Hood, doors, fenders and bumpers hang on the body structure. They manage air and water, absorb small knocks, and carry the styling.','후드, 도어, 펜더, 범퍼는 차체 골격에 장착됩니다. 공기와 물의 흐름을 다루고, 가벼운 충격을 흡수하며, 디자인을 완성합니다.'],n:['3–5 mm',['typical gap between neighbouring panels','이웃한 패널 사이의 일반적인 간격']],f:['Uneven gap or step causes wind noise, water leaks and a cheap look.','간격이나 단차가 고르지 않으면 풍절음, 누수, 감성 품질 저하가 생깁니다.'],c:['Laser gap-and-flush gauges, coordinate measuring, water-spray test.','레이저 갭·단차 측정, 3차원 측정, 수밀(살수) 시험.'],cam:[.78,.34,12.2,0,1.0]},
+{g:TR,t:['Headlamps and tail lamps','헤드램프와 테일램프'],d:['LED modules throw a low beam with a sharp cut-off so the road is lit but oncoming drivers are not. A levelling motor re-aims the beam as the car pitches.','LED 모듈은 컷오프 라인이 뚜렷한 하향등을 만들어 노면은 밝히고 맞은편 운전자는 눈부시지 않게 합니다. 차가 기울면 레벨링 모터가 조사각을 보정합니다.'],n:['1%',['downward aim: the beam drops about 10 cm every 10 m','하향 조사각: 10 m마다 약 10 cm 내려감']],f:['Condensation inside the lens, glare from bad aim, LED overheating.','렌즈 내부 결로, 조사각 불량에 의한 눈부심, LED 과열.'],c:['Goniophotometer beam map, thermal cycling, humidity and vibration.','배광(고니오포토미터) 측정, 열 사이클, 습도·진동 시험.'],cam:[.62,.24,8.6,.7,.75]},
+{g:TR,t:['Glass and window regulators','유리와 윈도 레귤레이터'],d:['A motor turns a worm gear and a cable drum, and the cable pulls the glass carrier along a rail. The worm gear is hard to back-drive, so the glass stays where you leave it.','모터가 웜기어와 케이블 드럼을 돌리면 케이블이 레일을 따라 유리 캐리어를 끌어올립니다. 웜기어는 역구동이 어려워 유리가 멈춘 자리에 고정됩니다.'],n:['100 N',['maximum squeeze before auto-close windows must reverse','자동 닫힘 창문이 반전해야 하는 최대 끼임 하중']],f:['Slow or tilted glass, frayed cable, squeal from dry seals.','유리 작동 지연·기울어짐, 케이블 손상, 건조한 실에서 나는 마찰음.'],c:['Open-close endurance, motor current against position, pinch-force test.','개폐 내구 시험, 위치별 모터 전류 분석, 끼임 하중 시험.'],cam:[1.05,.24,9.6,0,1.05]},
+{g:TR,t:['Wipers','와이퍼'],d:['One motor drives both arms through a crank linkage that turns rotation into a sweep. The rubber lip flips over at each end so it always trails.','하나의 모터가 크랭크 링크로 회전을 왕복 운동으로 바꿔 두 암을 움직입니다. 고무 립은 양 끝에서 뒤집혀 항상 끌리는 방향으로 닦습니다.'],n:['~15 N/m',['typical blade pressure per metre of rubber','블레이드 고무 1 m당 일반적인 누름 하중']],f:['Chatter when the lip sticks and slips, streaks, noisy reversal.','립이 붙었다 미끄러지며 생기는 떨림, 줄무늬, 반전 소음.'],c:['Wiped-area check, wet and dry endurance, high-speed lift test.','닦임 면적 확인, 습식·건식 내구, 고속 들림 시험.'],cam:[.5,.5,6.8,.6,.95]},
+{g:TR,t:['Seats','시트'],d:['A steel frame, recliner and slide rails carry the occupant, and foam spreads the load. The hip point set here fixes the sight line, pedal reach and belt position.','강철 프레임, 리클라이너, 슬라이드 레일이 탑승자를 지지하고 폼이 하중을 분산합니다. 여기서 정해지는 힙포인트가 시야, 페달 거리, 벨트 위치의 기준이 됩니다.'],n:['4–8 Hz',['vertical vibration that seated people feel most','앉은 사람이 가장 민감하게 느끼는 상하 진동']],f:['Rail play, frame rattle, foam sag, heater mat failure.','레일 유격, 프레임 잡소리, 폼 꺼짐, 열선 고장.'],c:['H-point machine, entry-and-exit wear robot, frame strength pull.','H-포인트 측정기, 승하차 마모 로봇, 프레임 강도 인장 시험.'],cam:[.95,.36,8,.1,.95]},
+{g:TR,t:['Cockpit and interior trim','콕핏과 내장 트림'],d:['The dashboard bolts to a cross-car beam that also holds the steering column. Door trims and console hide wiring, soften impacts and quieten the cabin.','대시보드는 조향 칼럼까지 지지하는 카울 크로스 빔에 체결됩니다. 도어 트림과 콘솔은 배선을 가리고 충격을 완화하며 실내를 조용하게 합니다.'],n:[['2 noises','소음 2종'],['squeak is surfaces rubbing, rattle is parts knocking','스퀵은 면끼리의 마찰, 래틀은 부품끼리의 부딪힘']],f:['Buzz, squeak and rattle, often after heat shrinks or warps plastic.','BSR(버즈·스퀵·래틀). 열로 플라스틱이 수축·변형된 뒤 자주 발생합니다.'],c:['Shaker with microphones, hot-cold cycling, clip pull-out force.','마이크를 쓴 가진기 시험, 고온·저온 사이클, 클립 이탈력 측정.'],cam:[2.2,.42,8.2,.1,.95]},
+{g:CH,t:['HVAC','공조 (HVAC)'],d:['Refrigerant evaporates inside the dash module to absorb cabin heat, then releases it at the condenser behind the nose. Flaps blend hot and cold air and send it to vents or glass.','냉매가 대시보드 안 모듈에서 증발하며 실내 열을 흡수하고, 앞쪽 콘덴서에서 방출합니다. 플랩은 온풍과 냉풍을 섞어 송풍구나 유리로 보냅니다.'],n:[['4 steps','4단계'],['compress, condense, expand, evaporate','압축, 응축, 팽창, 증발']],f:['Refrigerant leak, musty smell from a wet evaporator, blower whine.','냉매 누설, 젖은 증발기에서 나는 냄새, 블로워 소음.'],c:['Hot-soak cool-down, windscreen defrost pattern, helium leak test.','고온 방치 후 냉방 성능, 앞유리 제상 패턴, 헬륨 누설 시험.'],cam:[.8,.3,8,.7,1.0]},
+{g:CH,t:['NVH','NVH (소음·진동)'],d:['Noise, vibration and harshness are traced as source, path and receiver. Mounts isolate, damping pads calm panels, seals block air, and liners absorb tyre noise.','소음·진동·하시니스는 소스, 경로, 수음자 순으로 추적합니다. 마운트는 절연하고, 제진재는 패널 떨림을 줄이며, 실은 공기를 막고, 라이너는 타이어 소음을 흡수합니다.'],n:['+6 dB',['ideal extra blocking when a barrier’s mass doubles','차음재 질량이 두 배일 때 이론상 늘어나는 차음량']],f:['Boom, road roar, motor whine. When the engine switches off, small noises stand out.','부밍, 로드 노이즈, 모터 고주파음. 엔진이 꺼지면 작은 소음도 도드라집니다.'],c:['Semi-anechoic room, hammer modal test, order tracking of rotating parts.','반무향실 측정, 임팩트 해머 모달 시험, 회전체 차수 분석.'],cam:[.85,.42,9.6,.1,.75]},
+{g:CH,t:['Wheels and tyres','휠과 타이어'],d:['Every steering, braking and cornering force passes through four hand-sized contact patches. Grip is shared: use more for braking and less is left for turning.','조향·제동·선회의 모든 힘은 손바닥만 한 접지면 네 개를 지납니다. 그립은 나눠 쓰는 것이라 제동에 많이 쓰면 선회에 쓸 그립이 줄어듭니다.'],n:['13 Hz',['how often this wheel turns at 100 km/h, and shakes if unbalanced','시속 100 km에서 이 휠의 회전수. 불균형이면 같은 주기로 떨림']],f:['Steering shimmy, pulling to one side, uneven wear.','스티어링 떨림, 한쪽 쏠림, 편마모.'],c:['Balancing, force-variation test, wheel alignment.','밸런싱, 힘 변동(균일성) 시험, 휠 얼라인먼트.'],cam:[1.0,.24,10.4,0,.5]},
+{g:CH,t:['Brakes','브레이크'],d:['Pedal force is boosted, turned into fluid pressure, and used by calipers to clamp pads onto spinning discs. In a hybrid the motor recovers some energy first.','페달 힘은 부스터에서 증폭돼 유압으로 바뀌고, 캘리퍼가 패드로 회전하는 디스크를 조입니다. 하이브리드는 모터가 먼저 에너지 일부를 회수합니다.'],n:['580 kJ',['heat from one stop: 1,500 kg at 100 km/h','한 번 멈출 때 나오는 열: 1,500 kg, 시속 100 km']],f:['Judder when disc thickness varies by hundredths of a millimetre, squeal, fade.','디스크 두께가 수백분의 1 mm만 달라도 생기는 저더, 스퀼, 페이드.'],c:['Brake dynamometer, noise matrix, repeated-stop fade test.','브레이크 다이나모, 소음 매트릭스, 반복 제동 페이드 시험.'],cam:[.95,.24,9.2,.1,.6]},
+{g:CH,t:['Steering','조향'],d:['The column turns a pinion, the pinion slides the rack, and tie rods swing the wheels. An electric motor adds assist, more when parking and less at speed.','칼럼이 피니언을 돌리고, 피니언이 랙을 밀면, 타이로드가 바퀴를 꺾습니다. 전동 모터가 주차할 때는 크게, 고속에서는 작게 보조합니다.'],n:['~15 : 1',['steering-wheel angle to road-wheel angle','스티어링 휠 각도 대 바퀴 각도']],f:['Drift, vague centre feel, knocking from rack or joints.','쏠림, 모호한 중심감, 랙이나 조인트의 노킹음.'],c:['On-centre handling, effort curve, toe measurement.','온센터 핸들링, 조타력 곡선, 토 측정.'],cam:[.62,.36,8,.6,.8]},
+{g:CH,t:['Suspension','서스펜션'],d:['Springs hold the car up and store bump energy, and dampers turn it into heat. Links decide how each wheel tilts as it moves: struts in front, multi-link behind.','스프링은 차를 지지하며 충격 에너지를 저장하고, 댐퍼는 이를 열로 바꿉니다. 링크는 바퀴가 움직일 때의 기울기를 결정합니다. 앞은 스트럿, 뒤는 멀티링크입니다.'],n:['1–1.5 Hz',['natural bounce of a comfortable car body','편안한 승용차 차체의 고유 진동수']],f:['Clunk from worn bushings, leaking damper, uneven ride height.','마모된 부싱의 충격음, 댐퍼 누유, 차고 불균형.'],c:['Kinematics and compliance rig, four-post shaker, durability track.','K&C 시험기, 4축 가진기, 내구 주행로.'],cam:[.78,.3,9,0,.55]},
+{g:['Powertrain','파워트레인'],t:['Engine and fuel system','엔진과 연료 시스템'],d:['Each cylinder draws in air, squeezes it, burns fuel and pushes out exhaust. The pistons turn a crankshaft, and the gearbox passes that to the front wheels.','각 실린더는 공기를 들이마시고, 압축하고, 연료를 태운 뒤, 배기가스를 내보냅니다. 피스톤이 크랭크축을 돌리고, 변속기가 그 힘을 앞바퀴로 전달합니다.'],n:[['4 strokes','4행정'],['intake, compression, power, exhaust: one push per two crank turns','흡입, 압축, 폭발, 배기: 크랭크 2회전에 폭발 1회']],f:['Misfire, oil leaks, overheating, blocked catalyst.','실화, 오일 누유, 과열, 촉매 막힘.'],c:['Engine dynamometer, emissions cycle, compression and leak tests.','엔진 다이나모, 배출가스 주행 모드, 압축·누설 시험.'],cam:[.72,.26,6.3,.8,.72]},
+{g:['Powertrain','파워트레인'],t:['Hybrid electric drive','하이브리드 전기 구동'],d:['The battery feeds direct current to an inverter, which makes alternating current for the rear motor. When you slow down the motor becomes a generator and refills the battery.','배터리의 직류를 인버터가 교류로 바꿔 뒤쪽 모터에 보냅니다. 감속할 때는 모터가 발전기로 바뀌어 배터리를 다시 채웁니다.'],n:['~40 / 90%',['peak efficiency of a good hybrid engine against a motor','우수한 하이브리드 엔진과 모터의 최고 효율 비교']],f:['Insulation faults, uneven battery cells, cooling failure.','절연 불량, 배터리 셀 불균형, 냉각 고장.'],c:['Insulation resistance, charge and discharge cycling, thermal test.','절연 저항, 충·방전 사이클, 열 시험.'],cam:[2.35,.36,6.6,-.75,.72]}];
+const NOTE=[
+['Bumpers, hood and fenders unbolt. The roof and rear quarters are welded, so they are cut away here for teaching.','범퍼, 후드, 펜더는 볼트로 분리됩니다. 루프와 쿼터 패널은 용접이라 여기서는 학습용으로 잘라낸 것입니다.'],
+['On many cars the bumper has to come off first to reach the lamp bolts.','램프 볼트에 닿으려면 범퍼를 먼저 떼야 하는 차가 많습니다.'],
+['The regulator is reached once the door trim is off. The windscreen is glued in and has to be cut out.','레귤레이터는 도어 트림을 떼야 보입니다. 앞유리는 접착돼 있어 잘라내야 합니다.'],
+['The arms come off before the cowl cover, which hides the motor and linkage.','암을 먼저 떼야 모터와 링크를 덮은 카울 커버를 분리할 수 있습니다.'],
+['Seats leave early to clear the cabin, after the airbag supply is disconnected.','에어백 전원을 차단한 뒤, 작업 공간을 만들기 위해 시트를 일찍 떼어냅니다.'],
+['The driver airbag and steering wheel come out before the dashboard. They are grouped with steering here.','운전석 에어백과 스티어링 휠은 대시보드보다 먼저 나옵니다. 여기서는 조향 단계에 묶었습니다.'],
+['Refrigerant is recovered by machine first. The module comes out after the dashboard.','먼저 장비로 냉매를 회수합니다. 모듈은 대시보드를 떼어낸 뒤 나옵니다.'],
+['Carpets and liners lift out. Damping pads are bonded and normally stay on the car.','카펫과 라이너는 들어냅니다. 제진 패드는 접착돼 있어 보통 차에 남겨 둡니다.'],
+['The high-voltage system is shut down before any work. Then the car goes on a lift and the wheels come off.','모든 작업 전에 고전압부터 차단합니다. 그다음 차를 리프트에 올리고 바퀴를 뗍니다.'],
+['The caliper comes off before the disc and is hung up, never left dangling on its hose.','캘리퍼를 디스크보다 먼저 떼며, 호스에 매달리지 않게 걸어 둡니다.'],
+['The rack is often bolted to the subframe. Toe has to be reset after refitting.','랙은 서브프레임에 체결된 경우가 많습니다. 재장착 후에는 토를 다시 맞춰야 합니다.'],
+['The strut comes out as one unit, because its compressed spring stores dangerous energy.','압축된 스프링에 위험한 에너지가 있어 스트럿은 통째로 분리합니다.'],
+['Fluids are drained first. The engine often drops out from below together with its subframe.','먼저 오일과 냉각수를 뺍니다. 엔진은 서브프레임과 함께 아래로 내리는 경우가 많습니다.'],
+['Trained technicians only: pull the service plug, wait as the manual says (often 10 minutes), confirm zero volts.','교육받은 정비사만 작업합니다. 서비스 플러그를 뽑고, 매뉴얼에 정한 시간(보통 10분)을 기다린 뒤, 0 V를 확인합니다.']];
+S.forEach((q,i)=>q.w=NOTE[i]);
+// model ids stay fixed; ORD is the workshop order shown on screen
+const ORD=[8,0,1,3,4,5,2,6,7,9,10,11,12,13],SYS=i=>i>13?ORD.length:ORD.indexOf(i);{const o=ORD.map(i=>S[i]);S.splice(0,S.length,...o)}
+const SH=SYS(0),STR=SYS(10);
+const N=S.length,cardBody=(s)=>`<p>${T(...s.d)}</p><div class="n"><b>${Array.isArray(s.n[0])?T(...s.n[0]):s.n[0]}</b><span>${T(...s.n[1])}</span></div><dl><div><dt>${T('What goes wrong','주요 문제')}</dt><dd>${T(...s.f)}</dd></div><div><dt>${T('How it is checked','검증 방법')}</dt><dd>${T(...s.c)}</dd></div><div><dt>${T('In a real workshop','실제 정비에서는')}</dt><dd>${T(...s.w)}</dd></div></dl>`;
+$('teardown').innerHTML=S.map((s,i)=>`<section class="step" id="s${i}"><article class="card"><span class="g">${T(`Step ${i+1} of ${N}, `+s.g[0].toLowerCase(),`${N}단계 중 ${i+1}단계, `+s.g[1])}</span><h2>${T(...s.t)}</h2>${cardBody(s)}</article></section>`).join('');
+
+let store={};try{store=JSON.parse(localStorage.coupe||'{}')}catch(e){}
+const save=()=>{try{localStorage.coupe=JSON.stringify(store)}catch(e){}};
+const redraw=[];const setL=l=>{root.dataset.l=root.lang=store.l=l;redraw.forEach(f=>f())};
+$('lang').onclick=()=>{setL(root.dataset.l=='en'?'ko':'en');save()};
+const ko=()=>root.dataset.l=='ko',cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+
+/* ───────── physics + quality ───────── */
+const sim=z=>{const ms=350,mu=40,ks=22e3,kt=2e5,c=z*2*Math.sqrt(ks*ms);let a=0,b=0,va=0,vb=0,jolt=0;const o=[],dt=.0005;for(let i=0;i<=6000;i++){const t=i*dt,r=.05*ss(.2,.22,t),F=ks*(b-a)+c*(vb-va);const aa=F/ms;jolt=Math.max(jolt,Math.abs(aa));va+=aa*dt;vb+=(kt*(r-b)-F)/mu*dt;a+=va*dt;b+=vb*dt;if(i%20==0)o.push([t,a*1000])}let st=0;o.forEach(p=>{if(p[0]>.25&&Math.abs(p[1]-50)>2.5)st=p[0]-.2});return{o,jolt,st,pk:Math.max(...o.map(p=>p[1]))}};
+const drawS=()=>{const z=+$('zeta').value,w=$('sus').clientWidth||400,h=230,X=t=>34+t/3*(w-40),Y=v=>h-26-v/100*(h-40),r=sim(z);$('zv').textContent=z.toFixed(2);
+$('sus').innerHTML=[0,50,100].map(v=>`<line x1="34" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a0913" opacity="${v==50?.5:.16}" ${v==50?'stroke-dasharray="4 5"':''}/><text x="26" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[1,2,3].map(t=>`<text x="${X(t)}" y="${h-6}" text-anchor="${t==3?'end':'middle'}">${t} s</text>`).join('')+`<path d="M${r.o.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="#8c1238" stroke-width="3.5" stroke-linejoin="round"/><text x="38" y="12">${ko()?'차체 높이 (mm)':'Body height (mm)'}</text>`;
+$('so').innerHTML=[[(r.pk-50).toFixed(0)+' mm',T('overshoot above the step','단차 위로 넘친 높이')],[r.st>2.7?'> 2.7 s':r.st.toFixed(1)+' s',T('until the body settles','차체가 안정될 때까지')],[(r.jolt/9.81).toFixed(2)+' g',T('peak jolt in the cabin','실내 최대 충격')]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')};
+const HM=[['Pull away','출발','Motor only','모터만 구동','An electric motor pulls hardest from standstill, where an engine is weak and inefficient. The engine stays off.','전기 모터는 정지 상태에서 가장 힘이 셉니다. 엔진은 이때 약하고 효율이 낮아 꺼져 있습니다.',{b:1,m:1}],
+['Cruise','정속','Engine only','엔진만 구동','At steady speed the engine runs near its efficient range. It can also turn the starter-generator to top up the battery.','정속에서는 엔진이 효율 좋은 영역에서 돕니다. 시동 발전기를 돌려 배터리를 조금씩 채우기도 합니다.',{e:1,g:1}],
+['Accelerate','가속','Both together','둘 다 구동','The engine and motor add their force, so all four wheels drive the car.','엔진과 모터가 힘을 합쳐 네 바퀴 모두로 차를 밉니다.',{e:1,b:1,m:1}],
+['Slow down','감속','Energy comes back','에너지 회수','The rear wheels spin the motor as a generator. Friction brakes add what the motor cannot absorb.','뒷바퀴가 모터를 발전기로 돌립니다. 모터가 흡수하지 못한 만큼은 마찰 브레이크가 맡습니다.',{b:-1,m:-1}]];let hmI=2;
+const drawH=()=>{const m=HM[hmI],f=m[6],E='#ffb27a',M='#7ff2d6',L=[['M190 165H100',f.e,E],['M100 165V70M100 165V260',f.e,E],['M225 215V268H350V215',f.g,M],['M400 165H420',f.b,M],['M500 165H550',f.m,M],['M550 165V70M550 165V260',f.m,M]],bx=(x,y,w,h,on,c,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${on?c:'#3a1a24'}"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" style="fill:${on?'#1d0a10':'#d9c4c4'}">${t}</text>`,k=ko();
+$('hm').innerHTML=HM.map((q,i)=>`<button type="button" aria-pressed="${i==hmI}">${T(q[0],q[1])}</button>`).join('');
+$('flow').innerHTML=`<path d="M20 165C20 60 60 28 150 26H520C600 28 622 80 622 165S600 302 520 304H150C60 302 20 270 20 165Z" fill="#2c1119"/>`+L.map(l=>`<path class="w" d="${l[0]}"/>`+(l[1]?`<path class="f${l[1]<0?' rev':''}" d="${l[0]}" stroke="${l[2]}"/>`:'')).join('')+[[100,46,f.e,E],[100,284,f.e,E],[550,46,f.m,M],[550,284,f.m,M]].map(q=>`<rect x="${q[0]-34}" y="${q[1]-14}" width="68" height="28" rx="9" fill="${q[2]?q[3]:'#6d4b53'}"/>`).join('')+bx(165,115,120,100,f.e,E,k?'엔진':'Engine')+bx(300,115,100,100,f.b||f.g,M,k?'배터리':'Battery')+bx(420,115,100,100,f.m,M,k?'모터':'Motor')+`<text x="100" y="20" text-anchor="middle">${k?'앞바퀴':'Front'}</text><text x="550" y="20" text-anchor="middle">${k?'뒷바퀴':'Rear'}</text>`;
+$('hy-t').innerHTML=`<h3>${T(m[2],m[3])}</h3><p>${T(m[4],m[5])}</p><div class="key"><span><i style="background:${E}"></i>${T('Mechanical power from the engine','엔진의 기계 동력')}</span><span><i style="background:${M}"></i>${T('Electric drive and charging','전기 구동과 충전')}</span></div>`};
+$('hm').onclick=e=>{const i=[...$('hm').children].indexOf(e.target.closest('button'));if(i>=0){hmI=i;drawH();$('hm').children[i].focus()}};
+let mu=.9;const M=[[.9,'Dry','건조'],[.6,'Wet','젖은 길'],[.2,'Snow','눈길']];
+const drawB=()=>{const k=+$('spd').value,v=k/3.6,d=v*v/2/mu/9.81,r=v;$('sv').textContent=k+' km/h';$('mu').innerHTML=M.map(m=>`<button type="button" data-m="${m[0]}" aria-pressed="${m[0]==mu}">${T(m[1],m[2])}</button>`).join('');const F=Math.max(150,(d+r));$('r1').style.width=r/F*100+'%';$('r2').style.width=d/F*100+'%';
+$('bo').innerHTML=[[Math.round(d+r)+' m',T('total distance to stop','총 정지 거리')],[Math.round(750*v*v/1000)+' kJ',T('energy to absorb','흡수할 에너지')],[mu.toFixed(1)+' g',T('peak deceleration','최대 감속도')]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')};
+$('zeta').oninput=drawS;$('spd').oninput=drawB;$('mu').onclick=e=>{const b=e.target.closest('button');if(b){mu=+b.dataset.m;drawB();$('mu').querySelector('[aria-pressed=true]').focus()}};
+const P=[[42,'Slow window','창문 작동 지연'],[31,'Dashboard rattle','대시보드 래틀'],[24,'Brake judder','브레이크 저더'],[14,'HVAC odour','공조 냄새'],[9,'Lamp condensation','램프 결로'],[6,'Wiper chatter','와이퍼 떨림'],[4,'Steering knock','조향 노킹']],tot=P.reduce((a,p)=>a+p[0],0),top3=Math.round((P[0][0]+P[1][0]+P[2][0])/tot*100);
+$('ph').innerHTML=T(`Three faults cause ${top3}% of claims`,`세 가지 문제가 클레임의 ${top3}%를 차지한다`);
+$('pareto').innerHTML=P.map((p,i)=>`<div class="pr${i<3?' k':''}"><span>${T(p[1],p[2])}</span><i style="width:${p[0]/42*100}%"></i><b>${p[0]}</b></div>`).join('');
+const base=[3.58,3.64,3.55,3.61,3.66,3.57,3.6,3.63,3.54,3.62,3.59,3.67,3.6,3.56,3.63,3.61,3.55,3.64,3.58,3.62],bad=[3.68,3.71,3.76,3.74,3.82,3.87,3.85,3.93,3.96,4.02],good=[3.68,3.71,3.76,3.74,3.82,3.87,3.6,3.57,3.63,3.59];let fixed=false;
+const mean=base.reduce((a,b)=>a+b)/20,mr=base.slice(1).reduce((a,b,i)=>a+Math.abs(b-base[i]),0)/19,ucl=mean+2.66*mr,lcl=mean-2.66*mr;
+const drawQ=()=>{const D=base.concat(fixed?good:bad),w=$('spc').clientWidth||400,h=240,X=i=>38+i/29*(w-48),Y=v=>h-26-(v-3.35)/.75*(h-44),out=D.filter(v=>v>ucl||v<lcl).length;
+$('fix').innerHTML=[['No action','조치 없음'],['Fix seal at batch 27','27번 배치에서 실 개선']].map((x,i)=>`<button type="button" aria-pressed="${fixed==!!i}">${T(...x)}</button>`).join('');
+$('spct').innerHTML=fixed?T(`A stiffer lot of door seals added friction. Correcting it at batch 27 brings the process back, with ${out} batches flagged.`,`딱딱해진 도어 실 로트가 마찰을 키웠습니다. 27번 배치에서 바로잡자 공정이 회복되고, 이탈 배치는 ${out}개에 그칩니다.`):T(`Limits come from the first 20 batches. ${out} later batches break the upper limit, so the cause is a real change, not chance.`,`관리한계는 처음 20개 배치로 계산했습니다. 이후 ${out}개 배치가 상한을 넘어, 우연이 아닌 실제 변화임을 알 수 있습니다.`);
+$('spc').innerHTML=[[ucl,ko()?'상한':'Upper limit'],[mean,ko()?'평균':'Mean'],[lcl,ko()?'하한':'Lower limit']].map((l,i)=>`<line x1="38" x2="${w}" y1="${Y(l[0])}" y2="${Y(l[0])}" stroke="#f6d9d3" opacity=".6" ${i==1?'':'stroke-dasharray="5 5"'}/><text x="42" y="${Y(l[0])+(i==2?16:i?33:-6)}" fill="#f6d9d3">${l[1]} ${l[0].toFixed(2)} s</text>`).join('')+`<path d="M${D.map((v,i)=>X(i)+' '+Y(v)).join('L')}" fill="none" stroke="#f6d9d3" stroke-width="2"/>`+D.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${v>ucl?6:4}" fill="${v>ucl?'#ff6b5e':'#7ff2d6'}"/>`).join('')+[1,10,20,30].map(i=>`<text x="${X(i-1)}" y="${h-4}" fill="#f6d9d3" text-anchor="middle">${i}</text>`).join('')};
+$('fix').onclick=e=>{const b=[...$('fix').children].indexOf(e.target.closest('button'));if(b>=0){fixed=!!b;drawQ();$('fix').children[b].focus()}};
+$('loop').innerHTML=[['Listen','듣기','Collect claims, plant defects and test results in one table, with build date and part lot.','클레임, 공장 불량, 시험 결과를 생산일·부품 로트와 함께 한 표에 모읍니다.'],['Narrow','좁히기','Rank by frequency, then by severity. A rare brake fault outranks a common rattle.','빈도로 줄 세운 뒤 심각도로 다시 봅니다. 드문 제동 결함이 흔한 래틀보다 먼저입니다.'],['Prove','입증하기','Recreate the fault on demand. If you can switch it on and off, you have the cause.','결함을 재현합니다. 원하는 대로 켜고 끌 수 있다면 원인을 찾은 것입니다.'],['Hold','유지하기','Update the drawing, the control plan and the failure analysis so it cannot return.','도면, 관리계획서, FMEA를 개정해 재발을 막습니다.']].map(x=>`<li><h3>${T(x[0],x[1])}</h3><p>${T(x[2],x[3])}</p></li>`).join('');
+redraw.push(drawS,drawB,drawQ,drawH);const ro=new ResizeObserver(()=>{drawS();drawQ()});ro.observe($('physics'));
+
+/* ───────── explore UI ───────── */
+let mode='hero',iso=-1,playing=0;const seqEl=$('seq');
+const COL=[['#ffffff','Pearl white','펄 화이트'],['#c4122f','Cherry red','체리 레드'],['#e9d3b4','Champagne','샴페인'],['#a8d4e6','Ice blue','아이스 블루'],['#8d6bb0','Orchid','오키드'],['#3c3f45','Graphite','그래파이트']];
+let paintI=cl(store.paint|0,0,5);
+const drawInfo=()=>{$('info').innerHTML=iso<0?`<h2>${T('Now take it apart yourself','이제 직접 분해해 보세요')}</h2><p>${T('Slide to run the sequence, which follows workshop order with some steps grouped for teaching. Pick a system, or click any part, to see it alone.','실제 정비 순서를 따르되 학습용으로 일부 단계를 묶었습니다. 슬라이더로 앞뒤로 돌려 보세요. 시스템을 고르거나 부품을 클릭하면 그것만 볼 수 있습니다.')}</p>`:`<h2>${T(...S[iso].t)}</h2><p>${T(...S[iso].d)}</p><p><b>${T('In a real workshop','실제 정비에서는')}</b><br>${T(...S[iso].w)}</p>`;
+$('chips').innerHTML=[[T('Whole car','전체 보기'),-1],...S.map((s,i)=>[T(...s.t),i])].map(c=>`<button type="button" data-i="${c[1]}" aria-pressed="${c[1]==iso}">${c[0]}</button>`).join('')};
+let nowK='';const drawNow=()=>{const v=+seqEl.value,i=Math.min(N-1,Math.floor(v)),k=v<.05?-1:v>N-.05?N:i;if(k===nowK)return;nowK=k;$('now').innerHTML=k<0?T('Fully assembled','완전 조립 상태'):k==N?T('All 14 systems removed','14개 시스템 모두 분리'):T(`Step ${i+1} of ${N}: ${S[i].t[0]}`,`${N}단계 중 ${i+1}단계: ${S[i].t[1]}`)};drawNow();
+const drawPlay=()=>$('play').innerHTML=playing?T('Pause','일시정지'):+seqEl.value>6?T('Reassemble','다시 조립'):T('Take apart','분해하기');
+const pick=i=>{iso=i;const sl=$('chips').scrollLeft;drawInfo();$('chips').scrollLeft=sl};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);$('chips').querySelector('[aria-pressed=true]').focus()}};
+$('play').onclick=()=>{playing=playing?0:+seqEl.value>6?-1:1;drawPlay()};seqEl.oninput=()=>{playing=0;drawPlay()};
+const drawP=()=>$('paint').innerHTML=COL.map((c,i)=>`<button type="button" aria-label="${c[1]} / ${c[2]}" title="${c[ko()?2:1]}" aria-pressed="${i==paintI}"><i style="background:${c[0]}"></i></button>`).join('');
+redraw.push(drawP);drawInfo();drawPlay();
+setL(store.l||((navigator.language||'').startsWith('ko')?'ko':'en'));
+
+/* ───────── 3D ───────── */
+const start3D=()=>{
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),cv=$('cv'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.98;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(27,1,.1,60),car=new THREE.Group();scene.add(car);
+{ // studio lighting baked into an environment map
+const e=new THREE.Scene();e.background=new THREE.Color('#1c070e');const lb=(w,h,x,y,z,c,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+lb(9,1.1,0,7,1.7,'#fff6f0',15);lb(9,1.1,0,7,-1.7,'#fff0ec',12);lb(13,.7,0,2.6,8,'#ffe9e0',13);lb(13,.7,0,2.6,-8,'#fff4f0',11);lb(1.2,5,9,3,3,'#ffffff',9);lb(1.2,5,9,3,-3,'#ffffff',7);lb(3,3,-9,3,0,'#fff0ea',5);lb(24,24,0,-6,0,'#4a3a3c',.7);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(e,.012).texture}
+const key=new THREE.DirectionalLight('#fff4ec',1.6);key.position.set(4,7,5);scene.add(key);
+{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,10,128,128,128);r.addColorStop(0,'rgba(20,2,8,.85)');r.addColorStop(.55,'rgba(20,2,8,.5)');r.addColorStop(1,'rgba(20,2,8,0)');g.fillStyle=r;g.fillRect(0,0,256,256);const m=new THREE.Mesh(new THREE.PlaneGeometry(6,3.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=-.005;car.add(m)}
+/* materials */
+const ph=o=>new THREE.MeshPhysicalMaterial(o),st=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const mat={paint:ph({color:COL[paintI][0],metalness:.5,roughness:.32,clearcoat:1,clearcoatRoughness:.02,iridescence:.35,iridescenceIOR:1.4,side:2}),inner:st('#55494c',.3,.6),
+glass:ph({color:'#2d1420',metalness:.1,roughness:.03,transparent:true,opacity:.42,clearcoat:1,side:2}),lens:ph({color:'#ffffff',roughness:.02,transparent:true,opacity:.22,clearcoat:1,side:2}),
+black:st('#17090e',.2,.55),bowl:new THREE.MeshStandardMaterial({color:'#17090e',metalness:.4,roughness:.35,side:2}),rubber:st('#1b1315',0,.85),alu:st('#d9d4d6',.9,.28),steel:st('#9b949a',.85,.38),hv:st('#ff7a1a',.05,.5),dark:st('#4a4147',.7,.45),chrome:st('#ffffff',1,.08),leather:st('#f3e3d8',0,.62),wine:st('#7a1632',0,.6),
+disc:st('#c9c4c8',.95,.3),caliper:ph({color:'#ff5b4a',metalness:.2,roughness:.3,clearcoat:1}),spring:ph({color:'#ff5b4a',metalness:.3,roughness:.3,clearcoat:1}),gold:st('#e4b77c',.9,.3),cool:st('#8fd0ea',.35,.35),hot:st('#ff9a6b',.35,.4),felt:st('#8f8a8c',0,.95),plate:st('#b9aeb6',.75,.42),
+led:new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff1dc',emissiveIntensity:2.2}),tail:ph({color:'#d3122c',emissive:'#ff1230',emissiveIntensity:.9,roughness:.15,clearcoat:1,side:2}),screen:new THREE.MeshStandardMaterial({color:'#0b2a2a',emissive:'#54cfc0',emissiveIntensity:.55,roughness:.2})};
+/* body surfaces: front is +x, up is +y, right side is +z */
+const spl=p=>x=>{const n=p.length;if(x<=p[0][0])return p[0][1];if(x>=p[n-1][0])return p[n-1][1];let i=0;while(x>p[i+1][0])i++;const s=j=>j<=0||j>=n-1?(p[Math.min(j+1,n-1)][1]-p[Math.max(j-1,0)][1])/(p[Math.min(j+1,n-1)][0]-p[Math.max(j-1,0)][0]):(p[j+1][1]-p[j-1][1])/(p[j+1][0]-p[j-1][0]),h=p[i+1][0]-p[i][0],t=(x-p[i][0])/h,a=t*t*t,b=t*t;return(2*a-3*b+1)*p[i][1]+(a-2*b+t)*h*s(i)+(3*b-2*a)*p[i+1][1]+(a-b)*h*s(i+1)};
+const LX=2.14,gs=(x,c,s)=>Math.exp(-(((x-c)/s)**2)),AF=1.29,AR=-1.25,WR=.335;
+const top=spl([[-2.14,.72],[-2.02,.88],[-1.7,.945],[-1,.93],[0,.89],[.6,.89],[1,.845],[1.5,.745],[1.9,.62],[2.14,.5]]),bot=spl([[-2.14,.5],[-1.95,.3],[-1.5,.2],[0,.17],[1.5,.18],[1.95,.24],[2.14,.38]]);
+const W=x=>Math.pow(Math.max(0,1-Math.pow(Math.abs(x)/LX,6.5)),.42)*(.875+.03*gs(x,AR,.55)+.018*gs(x,AF,.5)-.035*gs(x,0,.55)),BN=2.9;
+const bump=(x,q)=>(.125*gs(x,AF,.5)+.1*gs(x,AR,.6))*gs(q,.74,.24);
+const bodyY=(x,z)=>{const w=W(x),q=Math.min(1.2,Math.abs(z)/(w||1e-6)),t=top(x),b=bot(x),h=(t-b)/2;return(t+b)/2+h*Math.pow(Math.max(0,1-q**BN),1/BN)+bump(x,q)-Math.max(0,q-1)*2};
+const roof=spl([[-1.95,.76],[-1.6,.93],[-1.2,1.085],[-.8,1.2],[-.4,1.262],[-.1,1.262],[.2,1.2],[.55,1.04],[.85,.875],[1.05,.76]]),GB=.72,GN=2.5,GW=x=>.755*Math.pow(Math.max(0,1-Math.pow(Math.abs(x+.42)/1.5,3.4)),.45);
+const ghY=(x,z)=>{const w=GW(x),q=Math.abs(z)/(w||1e-6);if(x>1.07)return 0;return q>=1||w<.02?GB-Math.min(.6,.02+(Math.abs(z)-w)*2):GB+(roof(x)-GB)*Math.pow(1-q**GN,1/GN)};
+const surf=(nx,nt,x0,x1,t0,t1,fn)=>{const pos=[],par=[],idx=[];for(let i=0;i<=nx;i++)for(let j=0;j<=nt;j++){const s=i/nx*2-1,x=(x0+x1)/2+(x1-x0)/2*Math.sin(s*Math.PI/2),t=t0+(t1-t0)*j/nt,p=fn(x,t);pos.push(...p);par.push(t);if(i<nx&&j<nt){const a=i*(nt+1)+j,b=a+nt+1;idx.push(a,b,a+1,b,b+1,a+1)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return{p:pos,n:g.attributes.normal.array,t:par,i:idx}};
+const se=(t,n)=>{const c=Math.cos(t),s=Math.sin(t),r=Math.pow(Math.abs(c)**n+Math.abs(s)**n,-1/n);return[c*r,s*r]};
+const BS=surf(210,170,-LX,LX,-.62*Math.PI/2,Math.PI+.62*Math.PI/2,(x,t)=>{const[c,s]=se(t,BN),w=W(x),a=top(x),b=bot(x);return[x,(a+b)/2+s*(a-b)/2+(s>0?bump(x,Math.abs(c))*ss(0,.45,s):0),c*w]});
+const GS=surf(170,120,-1.918,1.078,.02,Math.PI-.02,(x,t)=>{const[c,s]=se(t,GN);return[x,GB+s*(roof(x)-GB),c*GW(x)]});
+{let k=0,m=60*171+85;if(BS.n[m*3+1]<0)k=1;if(k)for(let i=0;i<BS.n.length;i++)BS.n[i]*=-1;m=60*121+60;if(GS.n[m*3+1]<0)for(let i=0;i<GS.n.length;i++)GS.n[i]*=-1}
+// cut one panel out of a surface with an implicit function f>0, giving it real thickness
+const cut=(s,f,m,th=.016,innerM=mat.inner)=>{const n=s.t.length,fv=new Float32Array(n);for(let i=0;i<n;i++)fv[i]=f(s.p[i*3],s.p[i*3+1],s.p[i*3+2],s.t[i]);const A=[],An=[],B=[],Bn=[],g=i=>[s.p[i*3],s.p[i*3+1],s.p[i*3+2],s.n[i*3],s.n[i*3+1],s.n[i*3+2],0];
+const inn=v=>[v[0]-v[3]*th,v[1]-v[4]*th,v[2]-v[5]*th];
+for(let k=0;k<s.i.length;k+=3){const t=[s.i[k],s.i[k+1],s.i[k+2]];if(fv[t[0]]<=0&&fv[t[1]]<=0&&fv[t[2]]<=0)continue;const P=[];for(let e=0;e<3;e++){const a=t[e],b=t[(e+1)%3],fa=fv[a],fb=fv[b];if(fa>0)P.push(g(a));if(fa>0!=fb>0){const q=fa/(fa-fb),u=g(a),v=g(b),w=u.map((x,i)=>x+(v[i]-x)*q);w[6]=1;P.push(w)}}
+for(let j=1;j<P.length-1;j++)for(const v of[P[0],P[j],P[j+1]]){A.push(v[0],v[1],v[2]);An.push(v[3],v[4],v[5])}
+if(th)for(let j=1;j<P.length-1;j++)for(const v of[P[0],P[j+1],P[j]]){B.push(...inn(v));Bn.push(-v[3],-v[4],-v[5])}
+if(th)for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length];if(a[6]&&b[6]){const c=inn(a),d=inn(b);for(const v of[a,b,d,a,d,c]){B.push(v[0],v[1],v[2]);Bn.push(a[3],a[4],a[5])}}}}
+const mk=(p,q)=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(q,3));return G};
+const o=[new THREE.Mesh(mk(A,An),m)];if(th){const q=new THREE.Mesh(mk(B,Bn),innerM);q.userData.ng=1;o.push(q)}return o};
+/* part registry */
+const parts=[],mn=Math.min,mx=Math.max;
+const part=(sys,en,k,out,layer,ms,o={})=>{sys=SYS(sys);const g=new THREE.Group();ms.flat(4).forEach(m=>g.add(m));car.add(g);const p={sys,en,ko:k,out:V(...out),layer,g,k:0,v:0,...o};parts.push(p);return p};
+/* primitives */
+const at=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.rotation.set(rx,ry,rz);return q};
+const rb=(w,h,d,r=.03)=>{r=mn(r,w/2-.001,h/2-.001,d/2-.001);const a=w/2-r,b=h/2-r,s=new THREE.Shape();s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);const g=new THREE.ExtrudeGeometry(s,{depth:d-2*r,bevelSize:r,bevelThickness:r,bevelSegments:4});g.translate(0,0,-(d-2*r)/2);return g};
+const tube=(p,r,m,seg=0,closed=false)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(a=>V(...a)),closed,'centripetal'),seg||p.length*10,r,10,closed),m);
+const rod=(a,b,r,m,r2=r)=>{const A=V(...a),B=V(...b),d=B.clone().sub(A),q=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,d.length(),20),m);q.position.copy(A).lerp(B,.5);q.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return q};
+const coil=(a,b,r,w,n,m)=>{const A=V(...a),d=V(...b).sub(A),L=d.length(),p=[];for(let i=0;i<=n*14;i++){const t=i/n/14;p.push(V(Math.cos(t*n*6.283)*r,t*L,Math.sin(t*n*6.283)*r))}const q=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),n*18,w,8),m);q.position.copy(A);q.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return q};
+const cyl=(r,l,m,x,y,z,ax='z',seg=40)=>at(new THREE.CylinderGeometry(r,r,l,seg),m,x,y,z,ax=='z'?Math.PI/2:0,0,ax=='x'?Math.PI/2:0),ball=(r,m,x,y,z)=>at(new THREE.SphereGeometry(r,24,16),m,x,y,z);
+const both=f=>[f(-1),f(1)];
+/* 0 exterior panels */
+const arch=(x,y)=>mn(Math.hypot(x-AF,y-WR)-.392,Math.hypot(x-AR,y-WR)-.392),hole=(x,y,z)=>y>.6?bodyY(x,z)-ghY(x,z)-.004:1;
+const lampF=(x,y,z)=>{const a=Math.abs(z),dx=x-(1.70-(a-.6)*.55),dz=a-.60;return y<.5?-.1:(1-Math.hypot(dx/.215,dz/.105))*.1};
+const tailF=(x,y,z)=>x>-1.6?-.1:mn(.026-Math.abs(y-.735),-1.82-x);
+const inF=(x,y,z)=>x<1.6?-.1:(1-Math.pow(Math.abs(y-.36)/.075,2.4)-Math.pow(Math.abs(z)/.5,4))*.05;
+const G=.005,hz=x=>.40+.26*ss(1.9,.6,x),hoodF=(x,y,z)=>y<.45?-.1:mn(hz(x)-Math.abs(z),1.84-.1*z*z-x,x-.4),fbF=(x,y,z)=>mx(x-(1.84-.1*z*z),mn(x-1.45,.52-y));
+const sillF=(x,y)=>mn(.27-y,.95-x,x+.9),doorB=y=>-.66+.22*ss(.55,.95,y)-.1*ss(.55,.25,y),doorF=(x,y)=>mn(.66-x,x-doorB(y),y-.27),trunkF=(x,y,z)=>mn(.56-Math.abs(z),-1.56-x,y-.77),rbF=(x,y)=>mn(-1.45-x,.6-y);
+const all=(x,y,z)=>mn(arch(x,y),hole(x,y,z)),no=(f)=>-f-G;
+part(0,'Hood','후드',[.55,1.15,0],0,cut(BS,(x,y,z)=>mn(hoodF(x,y,z)-G,no(lampF(x,y,z)),all(x,y,z)),mat.paint),{lb:1});
+part(0,'Front bumper','프런트 범퍼',[1.25,0,0],0,[cut(BS,(x,y,z)=>mn(fbF(x,y,z)-G,no(lampF(x,y,z)),no(inF(x,y,z)),arch(x,y)),mat.paint),cut(BS,(x,y,z)=>inF(x,y,z),mat.black,0),[-.03,.03].map(d=>tube([-.44,-.2,0,.2,.44].map(z=>[LX*Math.pow(1-(Math.abs(z)/.95)**2.4,1/6.5)-.035,.36+d,z]),.006,mat.chrome,40))],{lb:1});
+both(s=>part(0,s<0?'Left front fender':'Right front fender','프런트 펜더',[.45,.12,s*.95],0,cut(BS,(x,y,z)=>mn(s*z,x-.66-G,no(hoodF(x,y,z)),no(fbF(x,y,z)),no(lampF(x,y,z)),mx(no(sillF(x,y)),x-.95),all(x,y,z)),mat.paint),{lb:s>0}));
+both(s=>part(0,'Door skin','도어 패널',[0,.1,s*1.3],0,[cut(BS,(x,y,z)=>mn(s*z,doorF(x,y)-G,all(x,y,z)),mat.paint),at(rb(.17,.026,.03,.012),mat.chrome,-.36,.70,s*(W(-.36)*.985))],{lb:s>0}));
+both(s=>part(0,'Side mirror','사이드 미러',[.2,.45,s*1.0],0,[(()=>{const m=ball(.1,mat.paint,.50,.945,s*.845);m.scale.set(.85,.62,1.05);return m})(),rod([.5,.82,s*.67],[.49,.93,s*.82],.02,mat.black),at(new THREE.CircleGeometry(.078,28),mat.chrome,.428,.947,s*.845,0,-Math.PI/2,0)]));
+both(s=>part(0,'Side sill','사이드 실',[0,-.05,s*.75],0,cut(BS,(x,y,z)=>mn(s*z,sillF(x,y)-G,arch(x,y)),mat.black)));
+both(s=>part(0,'Rear quarter panel','쿼터 패널',[-.55,.15,s*.95],0,cut(BS,(x,y,z)=>mn(s*z,doorB(y)-x-G,mx(no(sillF(x,y)),-.9-x),no(trunkF(x,y,z)),no(rbF(x,y)),no(tailF(x,y,z)),all(x,y,z)),mat.paint)));
+part(0,'Trunk lid','트렁크 리드',[-.7,.95,0],0,cut(BS,(x,y,z)=>mn(trunkF(x,y,z)-G,no(tailF(x,y,z)),all(x,y,z)),mat.paint),{lb:1});
+part(0,'Rear bumper','리어 범퍼',[-1.2,0,0],0,[cut(BS,(x,y,z)=>mn(rbF(x,y)-G,no(tailF(x,y,z)),arch(x,y)),mat.paint)],{lb:1});
+const sideZ=(x,y)=>{const a=top(x),b=bot(x),q=Math.abs((y-(a+b)/2)/((a-b)/2));return W(x)*Math.pow(Math.max(0,1-Math.min(.97,q)**BN),1/BN)};
+const RV=.40*Math.PI/2*1.0,side=t=>mn(t,Math.PI-t),onB=(x,y,z)=>y-bodyY(x,z)+.006,rg=(x,z)=>-.98+.1*(z/.5)**2,wf=(x,z)=>.24-.16*(z/.5)**2;
+part(0,'Roof and pillars','루프와 필러',[0,1.75,0],0,cut(GS,(x,y,z,t)=>{const a=side(t);const wind=mn(a-RV-.13,x-wf(x,z)),rear=mn(a-RV-.2,rg(x,z)-x,x+1.72),sd=mn(RV-a,x+1.18);return mn(onB(x,y,z),-wind*.6,-rear*.6,-sd*.6)},mat.paint),{lb:1});
+/* 1 lamps */
+both(s=>part(1,'Headlamp','헤드램프',[.7,.3,s*.35],1,[cut(BS,(x,y,z)=>mn(s*z,lampF(x,y,z)-.001),mat.lens,0),cut(BS,(x,y,z)=>mn(s*z,lampF(x,y,z)-.001),mat.lens,.13,mat.bowl)[1],[[1.74,.565,.555],[1.66,.585,.655]].map(p=>[cyl(.05,.09,mat.dark,p[0]-.05,p[1],s*p[2],'x'),ball(.043,mat.led,p[0],p[1],s*p[2]),at(new THREE.TorusGeometry(.055,.007,10,40),mat.chrome,p[0]+.005,p[1],s*p[2],0,Math.PI/2,0)]),tube([[1.83,.52,s*.50],[1.77,.525,s*.62],[1.62,.60,s*.735],[1.52,.66,s*.735]],.009,mat.led,40),at(rb(.26,.03,.2,.012),mat.black,1.64,.53,s*.61)],{lb:s>0}));
+part(1,'Tail lamp','테일램프',[-1.0,.3,0],1,[cut(BS,(x,y,z)=>tailF(x,y,z)-.002,mat.tail,.03,mat.dark)],{lb:1});
+/* 2 glass and regulators */
+part(2,'Windscreen','앞유리',[.75,1.15,0],1,cut(GS,(x,y,z,t)=>mn(side(t)-RV-.14,x-wf(x,z)-.006,onB(x,y,z)),mat.glass,0),{lb:1});
+part(2,'Rear glass','뒷유리',[-.75,1.15,0],1,cut(GS,(x,y,z,t)=>mn(side(t)-RV-.21,rg(x,z)-x-.006,x+1.71,onB(x,y,z)),mat.glass,0));
+const glassD=both(s=>part(2,'Door glass','도어 유리',[0,.75,s*.85],1,cut(GS,(x,y,z,t)=>mn(s*z,RV-side(t)-.012,x+.50,onB(x,y,z)),mat.glass,0),{lb:s>0,an:(p,t,a)=>{p.g.position.y-=a*.2*(.5-.5*Math.cos(t*1.1))}}));
+both(s=>part(2,'Quarter glass','쿼터 유리',[-.35,.6,s*.8],1,cut(GS,(x,y,z,t)=>mn(s*z,RV-side(t)-.012,-.515-x,x+1.165,onB(x,y,z)),mat.glass,0)));
+both(s=>part(2,'Window regulator','윈도 레귤레이터',[0,.15,s*1.0],2,[rod([.02,.38,s*.765],[-.04,.83,s*.735],.013,mat.alu),cyl(.052,.045,mat.gold,.2,.5,s*.745),cyl(.032,.12,mat.dark,.29,.45,s*.745,'x'),at(rb(.12,.05,.03,.01),mat.caliper,-.02,.68,s*.735),tube([[.2,.55,s*.75],[.08,.8,s*.74],[-.04,.84,s*.74],[-.06,.6,s*.745],[0,.38,s*.76],[.12,.4,s*.755],[.2,.45,s*.75]],.005,mat.steel,60)],{lb:s>0}));
+/* 3 wipers */
+{const nrm=V(.44,.9,0).normalize(),pv=[[.80,.925,-.40],[.86,.915,.10]];
+pv.forEach((q,i)=>{const o=new THREE.Group();o.position.set(...q);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(-.9,.44,0).normalize(),nrm,V(0,0,1).applyAxisAngle(nrm,0)).multiply(new THREE.Matrix4()));const a=new THREE.Group();o.add(a);const L=.46;a.add(cyl(.02,.03,mat.dark,0,.01,0,'y'),rod([0,.022,0],[.06,.03,L*.55],.0085,mat.black),rod([.045,.022,.06],[.045,.022,L+.08],.007,mat.black),at(rb(.012,.014,L,.004),mat.rubber,.045,.012,L*.62));a.rotation.y=0;
+part(3,i?'Passenger wiper':'Driver wiper',i?'조수석 와이퍼':'운전석 와이퍼',[.55,.85,0],1,[o],{lb:1,an:(p,t,k)=>{a.rotation.y=k*(.5-.5*Math.cos(t*2.6))*1.45}})});
+part(3,'Motor and linkage','모터와 링크',[.75,.45,0],2,[rod([.84,.86,-.40],[.87,.85,.1],.01,mat.steel),cyl(.045,.12,mat.dark,.90,.80,-.2),at(rb(.07,.05,.07,.015),mat.gold,.9,.82,-.11),rod([.8,.92,-.4],[.84,.86,-.4],.012,mat.steel),rod([.86,.91,.1],[.87,.85,.1],.012,mat.steel)],{lb:1})}
+/* 4 seats */
+both(s=>{const z=s*.35,q=new THREE.Group(),c=(w,h,d,r,m,x,y,zz,rz=0)=>at(rb(w,h,d,r),m,x,y,zz,0,0,rz);
+const lean=.32,bk=new THREE.Group();bk.position.set(-.36,.47,z);bk.rotation.z=lean;bk.add(c(.1,.56,.34,.045,mat.leather,0,.28,0),c(.15,.42,.075,.035,mat.wine,.035,.26,.18),c(.15,.42,.075,.035,mat.wine,.035,.26,-.18),c(.045,.54,.4,.02,mat.black,-.06,.27,0),c(.085,.13,.22,.04,mat.leather,.02,.63,0),rod([0,.5,.05],[.01,.62,.05],.007,mat.chrome),rod([0,.5,-.05],[.01,.62,-.05],.007,mat.chrome),...[.14,.24,.34,.44].map(y=>rod([.052,y,-.13],[.052,y,.13],.0035,mat.wine)));
+q.add(bk,c(.5,.11,.34,.05,mat.leather,-.12,.455,z,.08),c(.46,.14,.08,.035,mat.wine,-.12,.47,z+.185,.08),c(.46,.14,.08,.035,mat.wine,-.12,.47,z-.185,.08),cyl(.05,.47,mat.dark,-.35,.46,z));
+part(4,s<0?'Driver seat':'Passenger seat',s<0?'운전석 시트':'조수석 시트',[-.1,1.0,s*.35],2,[q],{lb:s>0,an:(p,t,a)=>{q.position.x=a*.09*Math.sin(t*.9);bk.rotation.z=lean+a*.12*Math.sin(t*.9+1)}});
+part(4,'Slide rails','슬라이드 레일',[-.05,.55,s*.35],3,[-.17,.17].map(d=>[at(rb(.62,.022,.04,.008),mat.alu,-.12,.335,z+d),at(rb(.4,.03,.024,.008),mat.dark,-.12,.36,z+d)]),{lb:s>0})});
+/* 5 cockpit */
+{const dp=new THREE.Shape();dp.moveTo(.70,.86);dp.bezierCurveTo(.58,.90,.46,.90,.42,.85);dp.bezierCurveTo(.40,.80,.45,.74,.48,.70);dp.lineTo(.54,.58);dp.lineTo(.62,.62);dp.lineTo(.70,.86);const dg=new THREE.ExtrudeGeometry(dp,{depth:1.22,bevelSize:.012,bevelThickness:.02,bevelSegments:3,curveSegments:20});dg.translate(0,0,-.61);
+part(5,'Dashboard','대시보드',[-.5,1.05,0],2,[at(dg,mat.wine),at(rb(.02,.12,.3,.01),mat.screen,.40,.885,-.34,0,0,.2),at(rb(.02,.17,.27,.01),mat.screen,.415,.80,.02,0,0,.25),...[-.53,.2,.53].map(z=>cyl(.036,.03,mat.chrome,.415,.82,z,'x')),rod([.42,.77,.2],[.42,.77,.58],.005,mat.chrome)],{lb:1});
+part(5,'Centre console','센터 콘솔',[-.75,.5,0],3,[at(rb(.86,.17,.17,.04),mat.wine,.05,.43,0),at(rb(.26,.04,.17,.018),mat.leather,-.24,.535,0),cyl(.034,.02,mat.chrome,.2,.52,0,'y'),cyl(.034,.03,mat.black,.02,.515,.03,'y'),cyl(.034,.03,mat.black,.02,.515,-.045,'y')],{lb:1});
+part(5,'Cross-car beam','카울 크로스 빔',[-.15,.72,0],3,[rod([.60,.72,-.66],[.60,.72,.66],.026,mat.alu),at(rb(.04,.2,.05,.01),mat.alu,.6,.62,-.1),at(rb(.04,.2,.05,.01),mat.alu,.6,.62,.1)],{lb:1});
+both(s=>part(5,'Door trim','도어 트림',[0,.05,s*.72],2,[at(rb(1.0,.42,.03,.014),mat.leather,.02,.60,s*.70),at(rb(.95,.09,.036,.016),mat.wine,.02,.78,s*.70),at(rb(.5,.055,.08,.025),mat.wine,.02,.6,s*.665),cyl(.07,.012,mat.dark,.38,.47,s*.682),rod([.28,.71,s*.675],[.40,.72,s*.675],.009,mat.chrome)],{lb:s>0}))}
+/* 6 HVAC */
+part(6,'HVAC module','공조 모듈',[.15,.95,0],3,[at(rb(.2,.26,.36,.05),mat.plate,.72,.62,.03),cyl(.095,.13,mat.dark,.74,.62,.30),(()=>{const f=cyl(.07,.14,mat.gold,.74,.62,.30,'z',9);return f})(),at(rb(.03,.2,.26,.008),mat.cool,.83,.62,.03)],{lb:1});
+part(6,'Air ducts','송풍 덕트',[-.15,1.35,0],3,both(s=>[tube([[.68,.74,s*.05],[.62,.79,s*.2],[.55,.8,s*.42],[.47,.81,s*.53]],.032,mat.cool,40),tube([[.72,.75,s*.06],[.72,.8,s*.12],[.73,.83,s*.3]],.024,mat.hot,30)]),{lb:1});
+part(6,'Condenser and fan','콘덴서와 팬',[1.0,.35,0],3,[at(rb(.025,.24,.78,.01),mat.alu,1.76,.42,0),...Array.from({length:9},(_,i)=>at(rb(.04,.006,.74,.002),mat.dark,1.764,.325+i*.024,0)),both(s=>[at(new THREE.TorusGeometry(.105,.01,10,40),mat.black,1.68,.42,s*.18,0,Math.PI/2,0),...[0,1,2,3,4].map(i=>at(rb(.012,.095,.045,.004),mat.black,1.68,.42+Math.cos(i*1.257)*.05,s*.18+Math.sin(i*1.257)*.05,i*1.257,.5,0))])],{lb:1});
+part(6,'Compressor','컴프레서',[.55,.55,.35],3,[cyl(.055,.17,mat.alu,1.47,.36,.14),cyl(.06,.03,mat.dark,1.47,.36,.06),cyl(.04,.04,mat.steel,1.47,.36,.24)],{lb:1});
+part(6,'Refrigerant lines','냉매 배관',[.45,.75,.1],3,[tube([[1.72,.5,.34],[1.55,.55,.4],[1.2,.62,.36],[.9,.62,.2],[.82,.62,.12]],.01,mat.cool,60),tube([[1.72,.36,.34],[1.58,.36,.33],[1.47,.38,.25]],.01,mat.hot,40),tube([[1.47,.42,.2],[1.3,.64,.34],[.95,.58,.14],[.82,.56,.06]],.013,mat.cool,60)],{lb:1});
+/* 7 NVH */
+part(7,'Damping pads','제진 패드',[0,.85,0],4,[[.42,-.33],[.42,.33],[-.12,-.33],[-.12,.33],[-.58,-.33],[-.58,.33]].map(p=>[at(rb(.4,.014,.46,.006),mat.felt,p[0],.312,p[1]),...[-.12,0,.12].map(d=>at(rb(.03,.01,.4,.004),mat.wine,p[0]+d,.322,p[1]))]),{lb:1});
+part(7,'Dash insulator','대시 차음재',[.55,.9,0],4,[at(rb(.035,.4,1.16,.016),mat.felt,.865,.53,0)],{lb:1});
+both(s=>part(7,'Door seal','도어 웨더스트립',[0,.35,s*1.05],2,[tube([[.60,.32],[.62,.5],[.60,.7],[.56,.84],0,.4,.25,.1,-.05,-.2,-.35,-.46,[-.5,.86],[-.55,.7],[-.62,.5],[-.6,.32],[0,.30]].filter(q=>q).map(q=>{if(q.length)return[q[0],q[1],s*(sideZ(q[0],q[1])-.075)];const[c,n]=se(RV-.03,GN);return[q,GB+n*(roof(q)-GB)-.03,s*(c*GW(q)-.045)]}),.012,mat.hot,160,true)],{lb:s>0}));
+[AF,AR].forEach((x,i)=>both(s=>part(7,'Wheel-arch liner','휠 아치 라이너',[i?-.35:.35,.6,s*.7],2,[(()=>{const g=new THREE.CylinderGeometry(.385,.385,.24,40,1,true,-.15,Math.PI+.3),m=new THREE.Mesh(g,mat.felt.clone());m.material.side=2;m.rotation.set(Math.PI/2,-Math.PI/2,0,'XYZ');m.geometry=g.clone().rotateX(Math.PI/2);m.rotation.set(0,0,0);const p=m.geometry.attributes.position;let sy=0;for(let k=0;k<p.count;k++)sy+=p.getY(k);const sx=(()=>{let q=0;for(let k=0;k<p.count;k++)q+=p.getX(k);return q})();m.rotation.z=Math.PI/2-Math.atan2(sy,sx);m.position.set(x,WR,s*.70);return m})()],{lb:i==0&&s>0})));
+part(7,'Powertrain mounts','파워트레인 마운트',[0,.62,0],5,[[-1.05,.34],[-1.05,-.34],[-1.48,.2],[1.2,.37],[1.2,-.37]].map(p=>[cyl(.048,.06,mat.rubber,p[0],.3,p[1],'y'),cyl(.02,.08,mat.gold,p[0],.3,p[1],'y')]),{lb:1});
+/* 8 wheels */
+const tp=[[.215,-.1],[.25,-.112],[.3,-.114],[.322,-.105],[.334,-.085],[.335,-.04],[.329,-.036],[.329,-.03],[.335,-.026],[.335,.026],[.329,.03],[.329,.036],[.335,.04],[.334,.085],[.322,.105],[.3,.114],[.25,.112],[.215,.1]].map(p=>new THREE.Vector2(...p)),tg=new THREE.LatheGeometry(tp,72).rotateX(Math.PI/2),rg2=new THREE.LatheGeometry([[.19,-.1],[.225,-.105],[.228,-.095],[.2,-.07],[.195,.03],[.215,.075],[.23,.1],[.222,.108],[.208,.1],[.19,.06]].map(p=>new THREE.Vector2(...p)),72).rotateX(Math.PI/2);
+const sp=new THREE.Shape();sp.moveTo(-.016,.03);sp.bezierCurveTo(-.03,.09,-.034,.15,-.05,.208);sp.lineTo(-.024,.213);sp.bezierCurveTo(-.012,.16,-.006,.12,0,.085);sp.bezierCurveTo(.006,.12,.012,.16,.024,.213);sp.lineTo(.05,.208);sp.bezierCurveTo(.034,.15,.03,.09,.016,.03);const sg=new THREE.ExtrudeGeometry(sp,{depth:.018,bevelSize:.005,bevelThickness:.006,bevelSegments:3,curveSegments:14});
+const TW=.755,spin=[];const wheels=[];
+const discG=(()=>{const s=new THREE.Shape();s.absarc(0,0,.165,0,Math.PI*2);const h=new THREE.Path();h.absarc(0,0,.07,0,Math.PI*2,true);s.holes.push(h);for(let r=0;r<3;r++)for(let i=0;i<16;i++){const a=i*.3927+r*.13,q=.095+r*.024,c=new THREE.Path();c.absarc(Math.cos(a)*q,Math.sin(a)*q,.0045,0,Math.PI*2,true);s.holes.push(c)}const g=new THREE.ExtrudeGeometry(s,{depth:.022,bevelEnabled:false,curveSegments:48});g.translate(0,0,-.011);return g})();
+[AF,AR].forEach((x,i)=>both(s=>{const w=new THREE.Group();w.position.set(x,WR,s*TW);const r=new THREE.Group();w.add(r);if(s<0)r.rotation.y=Math.PI;const q=new THREE.Group();r.add(q);q.add(new THREE.Mesh(tg,mat.rubber),new THREE.Mesh(rg2,mat.alu),...[0,1,2,3,4,5,6].map(k=>at(sg,mat.alu,0,0,.062,0,0,k*Math.PI*2/7)),cyl(.036,.04,mat.alu,0,0,.07),cyl(.022,.02,mat.caliper,0,0,.086));spin.push(q);
+wheels.push(part(8,'Wheel and tyre','휠과 타이어',[i?-.2:.2,0,s*1.25],1,[w],{lb:s>0&&!i,w,front:!i,an:(p,t,a)=>{q.rotation.z=-t*1.6*a}}));
+/* 9 brakes */
+const d=new THREE.Group();d.position.set(x,WR,s*.70);d.add(new THREE.Mesh(discG,mat.disc),cyl(.072,.05,mat.dark,0,0,s*.012),...[0,1,2,3,4].map(k=>cyl(.008,.03,mat.chrome,Math.cos(k*1.257)*.045,Math.sin(k*1.257)*.045,s*.045)));
+const ca=new THREE.Shape();ca.absarc(0,0,.182,-.55,.55);ca.absarc(0,0,.1,.55,-.55,true);const cg=new THREE.ExtrudeGeometry(ca,{depth:.062,bevelSize:.008,bevelThickness:.01,bevelSegments:4});cg.translate(0,0,-.031);
+part(9,'Brake disc','브레이크 디스크',[i?-.12:.12,.05,s*1.1],3,[d],{lb:s>0&&!i,front:!i,an:(p,t,a)=>{d.children[0].rotation.z=-t*1.6*a}});
+part(9,'Caliper','캘리퍼',[i?.05:-.05,.42,s*.98],3,[at(cg,mat.caliper,x,WR,s*.70,0,0,i?.35:Math.PI-.35)],{lb:s>0&&!i})}));
+part(9,'Booster and master cylinder','부스터와 마스터 실린더',[.15,.95,-.2],3,[cyl(.095,.075,mat.black,.95,.66,-.36,'x'),cyl(.03,.15,mat.alu,1.05,.66,-.36,'x'),at(rb(.11,.06,.07,.02),mat.leather,1.05,.715,-.36),at(rb(.02,.2,.05,.008),mat.steel,.72,.52,-.36,0,0,-.35)],{lb:1});
+part(9,'Brake lines','브레이크 배관',[0,.55,0],4,[tube([[1.1,.62,-.33],[1.22,.45,-.42],[1.27,.40,-.60]],.0065,mat.gold,40),tube([[1.1,.62,-.36],[1.05,.36,-.2],[1.05,.33,.3],[1.24,.40,.60]],.0065,mat.gold,50),tube([[1.05,.60,-.33],[.92,.34,-.22],[.4,.3,-.06],[-.8,.3,-.06],[-1.0,.36,-.3],[-1.2,.40,-.60]],.0065,mat.gold,70),tube([[-.8,.3,-.06],[-1.0,.36,.3],[-1.2,.40,.60]],.0065,mat.gold,40)],{lb:1});
+/* 10 steering */
+{const sw=new THREE.Group();sw.position.set(.30,.775,-.34);sw.rotation.set(0,-Math.PI/2,0);const tl=new THREE.Group();tl.rotation.x=-.42;sw.add(tl);const rt=new THREE.Group();tl.add(rt);rt.add(new THREE.Mesh(new THREE.TorusGeometry(.165,.0155,16,64),mat.wine),at(rb(.11,.09,.045,.02),mat.black,0,0,-.01),at(rb(.1,.028,.016,.007),mat.alu,.1,0,-.005),at(rb(.1,.028,.016,.007),mat.alu,-.1,0,-.005),at(rb(.028,.1,.016,.007),mat.alu,0,-.1,-.005));
+part(10,'Steering wheel','스티어링 휠',[-.45,.85,-.15],2,[sw],{lb:1,an:(p,t,a)=>{rt.rotation.z=a*Math.sin(t*1.2)*1.3}});
+part(10,'Column','조향 칼럼',[-.1,.65,-.15],3,[rod([.33,.76,-.34],[.62,.63,-.34],.026,mat.alu),rod([.62,.63,-.34],[.95,.42,-.30],.013,mat.steel),rod([.95,.42,-.30],[1.10,.29,-.26],.013,mat.steel),ball(.024,mat.dark,.62,.63,-.34),ball(.024,mat.dark,.95,.42,-.30)],{lb:1});
+const rk=[rod([1.1,.265,-.34],[1.1,.265,.34],.026,mat.alu),cyl(.042,.09,mat.dark,1.1,.275,-.24),both(s=>[...[0,1,2,3,4].map(i=>cyl(.034-.003*i,.013,mat.rubber,1.1,.265,s*(.355+i*.018))),rod([1.1,.265,s*.42],[1.13,.27,s*.62],.0095,mat.steel),ball(.018,mat.chrome,1.13,.27,s*.63)])],rkg=new THREE.Group();rk.flat(3).forEach(m=>rkg.add(m));
+part(10,'Rack and tie rods','랙과 타이로드',[.75,.45,0],4,[rkg],{lb:1,an:(p,t,a)=>{rkg.position.z=a*Math.sin(t*1.2)*.05}});
+part(10,'Assist motor','전동 보조 모터',[.95,.8,.1],4,[cyl(.05,.13,mat.gold,1.17,.31,.16),at(rb(.08,.07,.05,.015),mat.dark,1.12,.29,.1)],{lb:1})}
+/* 11 suspension */
+both(s=>{const sq=(m,b,h)=>(p,t,a)=>{const k=1-a*.13*(.5+.5*Math.sin(t*3));m.scale.y=k};
+const c=coil([1.265,.52,s*.575],[1.235,.755,s*.525],.056,.0085,5.5,mat.spring);
+part(11,'Front strut','프런트 스트럿',[.25,.62,s*.5],4,[c,rod([1.29,.30,s*.625],[1.262,.55,s*.57],.027,mat.gold),rod([1.262,.55,s*.57],[1.232,.785,s*.52],.0105,mat.chrome),cyl(.066,.013,mat.dark,1.265,.515,s*.577,'y'),cyl(.062,.018,mat.black,1.234,.768,s*.523,'y')],{lb:s>0,an:sq(c)});
+part(11,'Lower arm','로어 암',[.35,-.02,s*.72],4,[tube([[1.42,.235,s*.32],[1.36,.225,s*.5],[1.29,.215,s*.63]],.019,mat.alu,30),tube([[1.14,.235,s*.32],[1.22,.225,s*.5],[1.29,.215,s*.63]],.019,mat.alu,30),cyl(.028,.05,mat.rubber,1.42,.235,s*.32,'x'),cyl(.028,.05,mat.rubber,1.14,.235,s*.32,'x'),ball(.022,mat.chrome,1.29,.22,s*.635)],{lb:s>0});
+part(11,'Knuckle and hub','너클과 허브',[.1,.12,s*.98],4,[at(rb(.075,.2,.035,.015),mat.dark,1.29,.33,s*.645),cyl(.045,.05,mat.steel,1.29,WR,s*.655),at(rb(.11,.03,.03,.01),mat.dark,1.2,.27,s*.64),at(rb(.075,.2,.035,.015),mat.dark,AR,.33,s*.645),cyl(.045,.05,mat.steel,AR,WR,s*.655)]);
+const rc=coil([-1.16,.285,s*.50],[-1.16,.56,s*.49],.058,.0085,5,mat.spring);
+part(11,'Rear spring and damper','리어 스프링과 댐퍼',[-.3,.62,s*.5],4,[rc,rod([-1.36,.27,s*.60],[-1.38,.52,s*.55],.025,mat.gold),rod([-1.38,.52,s*.55],[-1.39,.76,s*.52],.0105,mat.chrome)],{lb:s>0,an:sq(rc)});
+part(11,'Rear multi-link','리어 멀티링크',[-.45,.02,s*.72],4,[rod([-1.14,.24,s*.27],[-1.18,.235,s*.63],.017,mat.alu),rod([-1.40,.25,s*.27],[-1.33,.24,s*.63],.014,mat.alu),rod([-1.30,.44,s*.32],[-1.26,.43,s*.63],.013,mat.alu),rod([-.80,.27,s*.50],[-1.18,.30,s*.63],.017,mat.steel),ball(.024,mat.rubber,-1.14,.24,s*.27),ball(.02,mat.rubber,-1.4,.25,s*.27),ball(.02,mat.rubber,-1.3,.44,s*.32),ball(.028,mat.rubber,-.8,.27,s*.5)],{lb:s>0})});
+part(11,'Anti-roll bar','스태빌라이저 바',[.75,.28,0],5,[tube([[1.28,.30,-.57],[1.44,.27,-.52],[1.5,.27,-.4],[1.5,.27,0],[1.5,.27,.4],[1.44,.27,.52],[1.28,.30,.57]],.0115,mat.caliper,90)],{lb:1});
+/* 12 engine and fuel */
+{const ex=1.27,cy=.40,cz=[-.25,-.14,-.03],bs=new THREE.Shape();bs.moveTo(-.075,-.19);bs.lineTo(.075,-.19);bs.lineTo(.075,.19);bs.lineTo(-.075,.19);[-.11,0,.11].forEach(q=>{const h=new THREE.Path();h.absarc(0,q,.041,0,Math.PI*2,true);bs.holes.push(h)});
+const bg=new THREE.ExtrudeGeometry(bs,{depth:.13,bevelSize:.006,bevelThickness:.006,bevelSegments:2,curveSegments:28}).rotateX(-Math.PI/2);
+part(12,'Cylinder block','실린더 블록',[.1,.42,0],5,[at(bg,mat.alu,ex,.455,-.14),at(rb(.2,.1,.4,.03),mat.dark,ex,.40,-.14),...[-.31,-.2,-.09,.02].map(z=>at(rb(.17,.12,.012,.005),mat.alu,ex,.52,z))],{lb:1});
+part(12,'Cylinder head and camshafts','실린더 헤드와 캠축',[.1,.92,0],4,[at(rb(.17,.05,.4,.015),mat.alu,ex,.617,-.14),...[-.04,.04].map(d=>[rod([ex+d,.652,-.33],[ex+d,.652,.05],.009,mat.steel),...cz.map((z,i)=>at(rb(.034,.022,.022,.009),mat.gold,ex+d,.655,z,0,0,i*2.1+d*20))]),at(rb(.1,.012,.012,.004),mat.black,ex,.652,-.345),...[-.04,.04].map(d=>cyl(.032,.014,mat.dark,ex+d,.652,-.352))],{lb:1});
+part(12,'Engine cover','엔진 커버',[.1,1.25,0],3,[at(rb(.2,.035,.42,.015),mat.caliper,ex,.688,-.14),...cz.map(z=>cyl(.02,.02,mat.black,ex,.71,z,'y'))],{lb:1});
+const pis=new THREE.Group(),crk=new THREE.Group(),R0=.032,L0=.10;crk.position.set(ex,cy,0);crk.add(rod([0,0,-.34],[0,0,.06],.013,mat.steel));const pr=cz.map((z,i)=>{const a=i*2.0944,g=new THREE.Group(),c=new THREE.Group();g.add(cyl(.039,.042,mat.chrome,0,0,0,'y'),cyl(.0395,.004,mat.dark,0,.012,0,'y'),cyl(.0395,.004,mat.dark,0,.002,0,'y'));c.add(rod([0,-L0,0],[0,0,0],.009,mat.steel),cyl(.017,.02,mat.steel,0,-L0,0));pis.add(g,c);crk.add(cyl(.011,.05,mat.gold,Math.sin(a)*R0,Math.cos(a)*R0,z),...[-.022,.022].map(d=>at(rb(.045,.085,.012,.005),mat.dark,Math.sin(a)*R0*.2,Math.cos(a)*R0*.2,z+d,0,0,-a)));return{g,c,a,z}});pis.add(crk);
+const setP=q=>{crk.rotation.z=-q;pr.forEach(o=>{const a=o.a+q,x=Math.sin(a)*R0,y=Math.cos(a)*R0+Math.sqrt(L0*L0-x*x);o.g.position.set(ex,cy+y,o.z);o.c.position.set(ex,cy+y,o.z);o.c.rotation.z=-Math.asin(x/L0)})};setP(0);
+part(12,'Pistons and crankshaft','피스톤과 크랭크축',[.62,.50,-.1],5,[pis],{lb:1,an:(p,t,a)=>{setP(t*3.2*ss(0,.2,a))}});
+part(12,'Gearbox and drive shafts','변속기와 구동축',[.55,.02,.35],5,[at(rb(.2,.2,.14,.04),mat.plate,1.25,.45,.14),cyl(.075,.08,mat.plate,1.24,.46,.24),cyl(.062,.13,mat.alu,1.29,.35,.12),both(q=>[rod([1.29,.345,q<0?.05:.18],[1.29,WR,q*.62],.013,mat.steel),cyl(.03,.05,mat.rubber,1.29,WR,q*.57),cyl(.03,.05,mat.rubber,1.29,.342,q<0?-.26:.28)])],{lb:1});
+part(12,'Exhaust and catalyst','배기관과 촉매',[-.1,-.42,-.25],5,[...cz.map(z=>tube([[1.19,.55,z],[1.13,.54,z],[1.08,.46,-.12]],.013,mat.gold,20)),tube([[1.08,.47,-.12],[1.02,.32,-.06],[.86,.2,0],[.7,.185,0]],.022,mat.gold,40),cyl(.045,.2,mat.steel,.60,.185,0,'x'),tube([[.5,.185,0],[-.8,.185,0],[-1.05,.165,0],[-1.4,.165,.05],[-1.62,.24,.1]],.02,mat.steel,70),at(rb(.16,.11,.5,.05),mat.steel,-1.72,.27,0),both(q=>cyl(.026,.24,mat.chrome,-1.9,.265,q*.17,'x'))],{lb:1});
+part(12,'Fuel tank and line','연료 탱크와 배관',[-.1,-.34,.75],5,[both(q=>at(rb(.34,.1,.36,.035),mat.black,-.60,.225,q*.27)),at(rb(.12,.03,.24,.012),mat.black,-.60,.262,0),cyl(.045,.02,mat.dark,-.6,.28,.27,'y'),tube([[-.45,.25,.2],[.2,.262,.16],[.9,.262,.2],[1.05,.40,.24],[1.2,.62,.1]],.007,mat.gold,70)],{lb:1});
+part(12,'Radiator','라디에이터',[1.05,.6,0],4,[at(rb(.03,.23,.72,.01),mat.dark,1.625,.42,0),...Array.from({length:8},(_,i)=>at(rb(.034,.005,.68,.002),mat.alu,1.625,.335+i*.024,0)),tube([[1.61,.51,-.25],[1.5,.58,-.22],[1.36,.6,-.12]],.014,mat.black,30)],{lb:1})}
+/* 13 hybrid electric drive */
+part(13,'High-voltage battery','고전압 배터리',[.15,1.0,0],5,[at(rb(.32,.05,.74,.02),mat.plate,-1.02,.565,0),...[-.27,-.16,-.05,.06,.17,.28].map(z=>at(rb(.27,.13,.09,.012),mat.dark,-1.02,.645,z)),...[-.27,-.16,-.05,.06,.17].map(z=>at(rb(.03,.012,.1,.004),mat.gold,-1.10,.715,z+.055)),at(rb(.05,.05,.07,.012),mat.hv,-.92,.735,-.2)],{lb:1});
+part(13,'Inverter','인버터',[-.45,.8,.1],5,[at(rb(.22,.11,.34,.025),mat.alu,-1.42,.60,.0),...[-.1,-.05,0,.05,.1].map(z=>at(rb(.18,.012,.012,.004),mat.dark,-1.42,.66,z)),cyl(.018,.05,mat.hv,-1.3,.6,.1,'x')],{lb:1});
+{const ro3=new THREE.Group();ro3.position.set(-1.25,.345,0);ro3.add(cyl(.078,.2,mat.disc,0,0,.03),...Array.from({length:12},(_,i)=>at(rb(.012,.014,.205,.004),mat.gold,Math.cos(i*.5236)*.076,Math.sin(i*.5236)*.076,.03,0,0,i*.5236)),cyl(.02,.34,mat.steel,0,0,.03));
+part(13,'Motor rotor','모터 로터',[-.15,.1,.95],6,[ro3],{lb:1,an:(p,t,a)=>{ro3.rotation.z=-t*4*ss(0,.2,a)}});
+part(13,'Motor housing and stator','모터 하우징과 스테이터',[-.55,.18,.15],5,[(()=>{const g=new THREE.Shape();g.absarc(0,0,.128,0,Math.PI*2);const h=new THREE.Path();h.absarc(0,0,.083,0,Math.PI*2,true);g.holes.push(h);return at(new THREE.ExtrudeGeometry(g,{depth:.24,bevelSize:.005,bevelThickness:.005,curveSegments:40}),mat.alu,-1.25,.345,-.09)})(),...Array.from({length:12},(_,i)=>at(rb(.03,.012,.25,.004),mat.dark,-1.25+Math.cos(i*.5236)*.132,.345+Math.sin(i*.5236)*.132,.03,0,0,i*.5236)),...Array.from({length:18},(_,i)=>cyl(.011,.03,mat.gold,-1.25+Math.cos(i*.349)*.1,.345+Math.sin(i*.349)*.1,.17))],{lb:1})}
+part(13,'Reduction gear and half shafts','감속기와 구동축',[-.25,-.05,-.6],5,[at(rb(.24,.19,.09,.035),mat.plate,-1.23,.345,-.155),both(q=>[rod([-1.25,WR,q*.2],[-1.25,WR,q*.65],.016,mat.steel),cyl(.03,.05,mat.rubber,-1.25,WR,q*.56)])],{lb:1});
+part(13,'Starter-generator','시동 발전기',[.6,.7,-.35],4,[cyl(.048,.1,mat.alu,1.42,.50,-.24),cyl(.03,.02,mat.dark,1.42,.50,-.352),tube([[1.42,.535,-.352],[1.30,.44,-.352],[1.27,.375,-.352],[1.30,.375,-.352],[1.42,.465,-.352],[1.455,.5,-.352]],.006,mat.rubber,50,true)],{lb:1});
+part(13,'High-voltage cables','고전압 케이블',[0,.55,.3],6,[tube([[-1.0,.62,.36],[-1.2,.63,.3],[-1.32,.6,.12]],.012,mat.hv,30),tube([[-1.36,.55,.08],[-1.3,.5,.08],[-1.25,.46,.06]],.012,mat.hv,20),tube([[-.92,.6,.36],[-.8,.4,.38],[-.72,.322,.2],[.6,.322,.2],[.84,.36,.3],[.98,.5,.36],[1.35,.6,.36],[1.5,.56,.1],[1.46,.54,-.18]],.011,mat.hv,110)],{lb:1});
+/* 14 what stays: the body structure */
+part(14,'Floor pan','플로어 팬',[0,0,0],9,[at(rb(1.52,.02,1.2,.008),mat.plate,0,.296,0),at(rb(1.52,.06,.17,.025),mat.alu,0,.29,0),...[-.5,0,.5].map(x=>at(rb(.06,.04,1.18,.012),mat.alu,x,.285,0))]);
+part(14,'Body structure','차체 골격',[0,0,0],9,[both(s=>[at(rb(1.66,.13,.1,.02),mat.alu,-.02,.25,s*.64),tube([[.75,.3,s*.42],[.98,.42,s*.40],[1.3,.45,s*.40],[1.72,.44,s*.42]],.03,mat.alu,40),tube([[-.78,.3,s*.42],[-1.0,.48,s*.40],[-1.5,.52,s*.40],[-1.86,.5,s*.42]],.03,mat.alu,40),cyl(.075,.02,mat.alu,1.233,.79,s*.52,'y'),tube([[1.233,.78,s*.52],[1.0,.72,s*.62],[.80,.62,s*.68],[.76,.3,s*.64]],.02,mat.alu,40),tube([[-1.39,.77,s*.52],[-1.1,.72,s*.62],[-.85,.5,s*.68],[-.8,.28,s*.64]],.02,mat.alu,40)]),rod([1.73,.44,-.52],[1.73,.44,.52],.028,mat.alu),rod([-1.87,.5,-.52],[-1.87,.5,.52],.028,mat.alu),at(rb(.02,.34,1.2,.008),mat.plate,.89,.48,0),at(rb(.02,.3,1.2,.008),mat.plate,-.84,.45,0)]);
+/* per-part materials, ghosts, centres */
+const ghostM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,premultipliedAlpha:true,blending:THREE.AdditiveBlending,uniforms:{o:{value:0}},vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float o;varying vec3 n,v;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(vec3(.42,.95,.8)*(.05+pow(f,2.2)*.85)*o,0.);}'});
+const paints=[],pickables=[];car.updateMatrixWorld(true);
+parts.forEach((p,i)=>{const map=new Map(),tw=[];p.mats=[];p.f=1;p.u={value:0};p.base=p.g.position.clone();p.g.traverse(m=>{if(!m.isMesh)return;if(p.sys<N&&!m.userData.ng){m.updateWorldMatrix(true,false);tw.push([m.geometry,m.matrixWorld.clone()])}if(!map.has(m.material)){const c=m.material.clone();c.userData={o:m.material.opacity,t:m.material.transparent};if(m.material===mat.paint)paints.push(c);map.set(m.material,c);p.mats.push(c)}m.material=map.get(m.material);m.userData.p=p;pickables.push(m)});
+const b=new THREE.Box3().setFromObject(p.g);p.c=b.getCenter(V());if(p.sys<N){p.gh=new THREE.Group();const gm=ghostM.clone();gm.uniforms.o=p.u;tw.forEach(([g,x])=>{const q=new THREE.Mesh(g,gm);q.matrixAutoUpdate=false;q.matrix.copy(x);q.renderOrder=5;p.gh.add(q)});car.add(p.gh);p.gh.visible=false}});
+const tint=(m,i)=>{m.color.set(COL[i][0]);m.metalness=i?.5:0;m.iridescence=i?.35:.12;m.emissive.set(i?'#000':'#2b2a29')};paints.forEach(m=>tint(m,paintI));const setPaint=i=>{paintI=i;paints.forEach(m=>tint(m,i));store.paint=i;drawP()};$('paint').onclick=e=>{const b=[...$('paint').children].indexOf(e.target.closest('button'));if(b>=0){setPaint(b);save();$('paint').children[b].focus()}};
+/* leader lines */
+const LP=new Float32Array(parts.length*6),LC=new Float32Array(parts.length*6),lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(LP,3));lg.setAttribute('color',new THREE.BufferAttribute(LC,3));const lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));lines.frustumCulled=false;lines.renderOrder=6;car.add(lines);
+/* lamp beams */
+/* input */
+const stage=$('stage'),wrap=$('wrap');let mxp=0,myp=0,has=false,last=-9,charge=0,dragX=0,yawU=0,yawV=0,down=null,moved=0,clock=0,hover=null,hit=null,hitT=-9;
+const setM=e=>{const r=stage.getBoundingClientRect();mxp=(e.clientX-r.left)/r.width*2-1;myp=1-(e.clientY-r.top)/r.height*2;has=true;last=clock};
+stage.addEventListener('pointermove',e=>{setM(e);if(down!=null){const d=e.clientX-down;moved+=Math.abs(d);yawU+=d*.007;down=e.clientX}});
+stage.addEventListener('pointerdown',e=>{setM(e);down=e.clientX;moved=0;if(e.pointerType=='mouse')stage.setPointerCapture(e.pointerId)});
+addEventListener('pointerup',()=>down=null);addEventListener('pointercancel',()=>down=null);
+wrap.addEventListener('pointerleave',()=>{has=false});
+stage.addEventListener('click',()=>{if(moved>6||mode!='explore')return;const p=cast()||(clock-hitT<1.2?hit:null);pick(p&&p.sys<N?(iso==p.sys?-1:p.sys):-1)});
+const rc=new THREE.Raycaster(),cast=()=>{rc.setFromCamera({x:mxp,y:myp},cam);const h=rc.intersectObjects(pickables,false).find(h=>h.object.userData.p.f>.5);return h&&h.object.userData.p};
+/* layout */
+let w=0,h=0,narrow=false;const size=()=>{w=stage.clientWidth;h=stage.clientHeight;narrow=w<760;R.setPixelRatio(mn(devicePixelRatio||1,narrow?1.6:1.75));R.setSize(w,h,false);cam.aspect=w/h};const ro2=new ResizeObserver(size);ro2.observe(stage);size();
+const lab=$('labels'),pool=[];for(let i=0;i<8;i++){const s=document.createElement('span');s.className='lb';s.style.opacity=0;lab.append(s);pool.push(s)}
+const cur={yaw:.72,pitch:.2,dist:8.4,x:0,y:.6,ox:0,oy:0};let P0=-1;const tmp=V(0,0,0),v2=V(0,0,0);
+const readScroll=()=>{const vh=h,a=$('s0').getBoundingClientRect(),z=$('explore').getBoundingClientRect();P0=(vh*.75-a.top)/a.height;mode=P0<.02?'hero':z.top<vh*.55?'explore':'step'};
+const frame=dt=>{clock+=dt;const t=clock;readScroll();
+if(playing&&mode=='explore'){seqEl.value=cl(+seqEl.value+playing*dt*1.5,0,N);if(+seqEl.value<=0||+seqEl.value>=N){playing=0;drawPlay()}}
+if(mode=='explore')drawNow();const act=mode=='step'?cl(Math.floor(P0),0,N-1):-1,prog=mode=='hero'?0:mode=='step'?P0:+seqEl.value;
+/* camera */
+let c=mode=='hero'?[.72,.2,8.9,0,.62]:mode=='explore'?(iso<0?[.75,.34,10+ss(0,6,prog)*3,0,.95]:[...S[iso].cam.slice(0,2),S[iso].cam[2]+1.2,...S[iso].cam.slice(3)]):S[act].cam;
+const asp=w/h,fit=narrow?mx(1,1.12/asp):mx(1,1.45/asp)*(mode=='step'?1.12:1),k=reduce?1:1-Math.exp(-dt*3.2);
+if(mode=='hero'&&!reduce)yawU+=has?0:dt*.06;
+const px=has&&!reduce?mxp:0,py=has&&!reduce?myp:0;
+cur.yaw+=(c[0]+px*.22-cur.yaw)*k;cur.pitch+=(c[1]+py*.06-cur.pitch)*k;cur.dist+=(c[2]*fit*(narrow&&act>11?1.3:1)-cur.dist)*k;cur.x+=(c[3]-cur.x)*k;cur.y+=(c[4]-cur.y)*k;
+const ox=narrow?0:mode=='hero'?-.1:mode=='step'?-.19:iso<0?-.03:-.1,oy=narrow?(mode=='step'?.24:mode=='hero'?-.06:.02):mode=='explore'?.05:mode=='hero'?-.07:0;cur.ox+=(ox-cur.ox)*k;cur.oy+=(oy-cur.oy)*k;
+if(mode=='step')yawU*=1-k*.35;const ya=cur.yaw+yawU,pi=cur.pitch;cam.position.set(cur.x*Math.cos(yawU)+0+Math.cos(ya)*Math.cos(pi)*cur.dist,cur.y+Math.sin(pi)*cur.dist,Math.sin(ya)*Math.cos(pi)*cur.dist);cam.lookAt(cur.x,cur.y,0);cam.setViewOffset(w,h,cur.ox*w,cur.oy*h,w,h);cam.updateMatrixWorld();
+/* pointer burst: outer layers first, inner layers as the pointer rests */
+const canBurst=mode=='hero'||(mode=='explore'&&iso<0);let bx=mxp,by=myp,on=has&&down==null;if(mode=='hero'&&!reduce&&(!has||t-last>7)){const q=t*.45;bx=(narrow?0:.2)+Math.cos(q)*.42;by=-.1+Math.sin(q*1.7)*.16;on=Math.sin(t*.55)>-.45}
+let near=9;parts.forEach(p=>{tmp.copy(p.c).project(cam);p.sx=tmp.x;p.sy=tmp.y;p.sd=Math.hypot((tmp.x-bx)*asp,tmp.y-by);near=mn(near,p.sd)});
+charge=cl(charge+(on&&canBurst&&near<.42?dt/1.5:-dt/.8));const rad=narrow?.34:.5;
+let ln=0;const labs=[];
+parts.forEach(p=>{let e=p.sys>=N?0:ss(0,.42,prog-p.sys);if(mode=='explore'&&iso>=0)e=p.sys==iso?mx(e,.0):e;
+const b=canBurst?ss(rad,rad*.2,p.sd)*ss(p.layer*.13,p.layer*.13+.38,charge)*.62:0,tg=mx(e,b);
+if(reduce)p.k=tg;else{const st=mn(dt,.033);p.v+=((tg-p.k)*62-p.v*12.5)*st;p.k+=p.v*st}
+/* fade */
+let f=1;if(mode=='step'){if(p.sys<act)f=0;else if(p.sys>act)f=1}else if(mode=='explore'&&iso>=0)f=p.sys==iso?1:p.sys==N?.35:0;
+p.f+=(f-p.f)*(reduce?1:1-Math.exp(-dt*5));const vis=p.f>.02;p.g.visible=vis;
+if(vis)p.mats.forEach(m=>{const tr=p.f<.985||m.userData.t;if(m.transparent!=tr){m.transparent=tr;m.needsUpdate=true}m.opacity=m.userData.o*p.f;m.depthWrite=p.f>.6&&!m.userData.t});
+p.g.position.copy(p.base).addScaledVector(p.out,p.k);const active=mode=='step'?(p.sys==act?ss(.25,.6,prog-act):0):mode=='explore'&&iso==p.sys&&prog>p.sys?1:0;p.a=(p.a||0)+(active-(p.a||0))*mn(1,dt*3);if(p.an&&!reduce)p.an(p,t,p.a);
+if(p.gh){const s=ss(.04,.35,Math.abs(p.k));let g=s*.75;if(mode=='step')g=p.sys==act?s*1.15:p.sys==SH?s*.3:0;else if(mode=='explore')g=iso>=0?(p.sys==iso?s*1.15:p.sys==SH?s*.25:0):s*.3;p.u.value+=(g-p.u.value)*mn(1,dt*6+(reduce?1:0));p.gh.visible=p.u.value>.01;
+const lv=(mode=='step'||iso>=0?.9:narrow?.1:.2)*s*p.f*(mode=='step'&&p.sys!=act?0:1);if(lv>.02){const j=ln*6;LP.set([p.c.x,p.c.y,p.c.z,p.c.x+p.out.x*p.k,p.c.y+p.out.y*p.k,p.c.z+p.out.z*p.k],j);for(let q=0;q<6;q++)LC[j+q]=[.3,.8,.68][q%3]*lv;ln++}}
+if(p.lb&&((mode=='step'&&p.sys==act&&p.k>.55)||(mode=='explore'&&p.sys==iso&&p.f>.6)))labs.push(p)});
+lg.setDrawRange(0,ln*2);lg.attributes.position.needsUpdate=lg.attributes.color.needsUpdate=true;
+/* front wheels steer to the pointer */
+const steer=mode=='step'&&act==STR?Math.sin(t*1.2)*.3:(mode=='step'?0:-px*.35);wheels.forEach(p=>{if(p.front)p.w.rotation.y+=(steer-p.w.rotation.y)*mn(1,dt*5)});
+/* labels */
+const L=labs.slice(0,narrow?6:8).map(p=>{v2.copy(p.c).addScaledVector(p.out,p.k).project(cam);return{p,x:(v2.x+1)/2*w,y:(1-v2.y)/2*h}}).sort((a,b)=>a.y-b.y);
+pool.forEach((s,i)=>{const l=L[i];if(!l){s.style.opacity=0;return}const tx=l.p[ko()?'ko':'en'];if(s.textContent!=tx)s.textContent=tx;const sw=s.offsetWidth,sh=30;l.w=sw;l.x=cl(l.x+(narrow?4:16),8,w-sw-8);l.y-=15;for(let q=0;q<i;q++){const o=L[q];if(l.x<o.x+o.w+6&&o.x<l.x+sw+6&&l.y<o.y+sh&&o.y<l.y+sh)l.y=o.y+sh}l.y=mx(62,l.y);s.style.opacity=1;s.style.transform=`translate(${l.x}px,${l.y}px)`});
+R.render(scene,cam)};
+let tipT=0;const tip=$('tip');const tipDo=()=>{if(!has||mode=='step'||down!=null||narrow){tip.style.opacity=0;return}hover=cast();if(hover){hit=hover;hitT=clock;tip.textContent=hover[ko()?'ko':'en'];tip.style.opacity=1;tip.style.transform=`translate(${cl((mxp+1)/2*w+16,0,w-tip.offsetWidth-8)}px,${(1-myp)/2*h+16}px)`}else tip.style.opacity=0};
+let seen=true,prev=0;const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(wrap);
+const loop=n=>{requestAnimationFrame(loop);if(!seen){prev=n;return}const dt=mn(.05,(n-prev)/1000);prev=n;frame(dt);if(n-tipT>90){tipT=n;tipDo()}};
+$('load').remove();
+requestAnimationFrame(n=>{prev=n;loop(n)});
+};
+const fail=()=>{const l=$('load');if(l)l.innerHTML=T('This browser could not start 3D graphics. The lessons below still work.','이 브라우저에서 3D를 시작하지 못했습니다. 아래 학습 내용은 그대로 볼 수 있습니다.')};
+setTimeout(()=>{try{start3D()}catch(e){console.error(e);fail()}},30);
+}
+</script>
+</body></html>
